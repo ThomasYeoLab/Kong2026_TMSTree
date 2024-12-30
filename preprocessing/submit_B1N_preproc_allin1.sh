@@ -1,50 +1,116 @@
 #/bin/bash
 # This is a wrapper script to submit the a single job to preprocess a B1N subject at a timepoint
-#
 # This script takes inputs:
-# 1. subname: the subject name
-# 2. t: the timepoint
-# 3. FD: the FD threshold
-# 4. DVARS: the DVARS threshold
-#
-# pass the inputs to the script
-# -s: the subject name
-# -t: the timepoint
-# -f: the framewise displacement threshold
-# -d: the DVARS threshold
-# if -f and -d are not specified, the default values will be used
-#
+# -s: subname, the subject name
+# -t: the timepoint, default is t0
+# -f: FD, the FD threshold, default is 0.2
+# -d: DVARS, the DVARS threshold, default is 50
+# -g: groupname, the group name, default is B1N
+# -c: config file, the configuration file for the resting state preprocessing,
+#     default is $B1N_LIB_DIR/config/TMR_configFD0.2DVARS50.txt
+# -skip-preproc-T1: skip the step of processing T1 image using recon-all
+# -skip-preproc-fMRI: skip the step of processing fMRI image
+# -skip-func2T1: skip the step of projecting processed functional data to T1 space
+# -skip-BETsurf: skip the step of obtaining scalp surface mesh using BET
 
-while getopts "s:t:f:d:g:" opt; do
-  case $opt in
-    s) subname="$OPTARG"
-    ;;
-    t) t="$OPTARG"
-    ;;
-    f) FD="$OPTARG"
-    ;;
-    d) DVARS="$OPTARG"
-    ;;
-    g) groupname="$OPTARG"
-    ;;
-    \?) echo "Usage: cmd [-s] [-t] [-f] [-d] [-g]"
-    ;;
-  esac
+# Default values for parameters
+subname=""
+t="t0"
+FD="0.2"
+DVARS="50"
+groupname="B1N"
+CONFIG_FILE="$B1N_LIB_DIR/config/TMR_configFD0.2DVARS50.txt"
+skip_preproc_T1=false
+skip_preproc_fMRI=false
+skip_func2T1=false
+skip_BETsurf=false
+
+# Function to display usage
+usage() {
+    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>] [--skip-preproc-T1] [--skip-preproc-fMRI] [--skip-func2T1] [--skip-BETsurf]"
+    exit 1
+}
+
+# Parse input arguments
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -s)
+            subname="$2"
+            shift 2
+            ;;
+        -t)
+            t="$2"
+            shift 2
+            ;;
+        -f)
+            FD="$2"
+            shift 2
+            ;;
+        -d)
+            DVARS="$2"
+            shift 2
+            ;;
+        -g)
+            groupname="$2"
+            shift 2
+            ;;
+        -c)
+            CONFIG_FILE="$2"
+            shift 2
+            ;;
+        --skip-preproc-T1)
+            skip_preproc_T1=true
+            shift
+            ;;
+        --skip-preproc-fMRI)
+            skip_preproc_fMRI=true
+            shift
+            ;;
+        --skip-func2T1)
+            skip_func2T1=true
+            shift
+            ;;
+        --skip-BETsurf)
+            skip_BETsurf=true
+            shift
+            ;;
+        *)
+            echo "Unknown option: $1"
+            usage
+            ;;
+    esac
 done
 
-if [ -z "$FD" ]; then
-  FD=0.2
+# Check if mandatory arguments are provided
+if [[ -z "$subname" ]]; then
+    echo "Error: -s <subname> is required."
+    usage
 fi
 
-if [ -z "$DVARS" ]; then
-  DVARS=50
-fi
+source $B1N_CODE_DIR/config/config.sh
+
 # LOG_DIR: the directory where the logs are stored
-LOG_DIR=/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/${groupname}/Preproc/logs/${subname}/${subname}_${t}
+LOG_DIR=${B1N_OUT_DIR}/${groupname}/Preproc/logs/${subname}/${subname}_${t}
 
 if [ ! -d $LOG_DIR ]; then
   mkdir -p $LOG_DIR
 fi
 
-cmd="sh /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/2024_B1N_scripts/preprocessing/B1N_preproc_allin1.sh -s $subname -t $t -f $FD -d $DVARS -g ${groupname}"
-$CBIG_CODE_DIR/setup/CBIG_pbsubmit -cmd "${cmd}" -walltime 40:00:00 -mem 150G -ncpus 4 -name "${subname}_${t}" -joberr "${LOG_DIR}/preproc_allin1.err" -jobout "${LOG_DIR}/preproc_allin1.out"
+mem_requested=150G
+
+cmd="sh ${B1N_CODE_DIR}/preprocessing/B1N_preproc_allin1.sh -s $subname -t $t -f $FD -d $DVARS -g ${groupname} -c ${CONFIG_FILE}"
+if [ "$skip_preproc_T1" = true ]; then
+    cmd="$cmd --skip-preproc-T1"
+fi
+if [ "$skip_preproc_fMRI" = true ]; then
+    cmd="$cmd --skip-preproc-fMRI"
+fi
+if [ "$skip_func2T1" = true ]; then
+    cmd="$cmd --skip-func2T1"
+    mem_requested=32G
+fi
+if [ "$skip_BETsurf" = true ]; then
+    cmd="$cmd --skip-BETsurf"
+fi
+
+$CBIG_CODE_DIR/setup/CBIG_pbsubmit -cmd "${cmd}" -walltime 40:00:00 -mem $mem_requested -ncpus 4 -name "${subname}_${t}" -joberr "${LOG_DIR}/preproc_allin1.err" -jobout "${LOG_DIR}/preproc_allin1.out"

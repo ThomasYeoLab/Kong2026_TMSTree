@@ -98,7 +98,7 @@ if(~isfield(params, 'TMS_out_dir'))
     error('Output directory params.TMS_out_dir is not specified!')
 end
 
-TMS_out_dir = fullfile(params.TMS_out_dir, 'Ind_SGC_FC', params.method, params.subname);
+TMS_out_dir = fullfile(params.TMS_out_dir, params.subname, 'Ind_SGC_FC', params.method);
 if(~exist(TMS_out_dir, 'dir'))
     mkdir(TMS_out_dir);
 end
@@ -123,7 +123,7 @@ end
 
 % temporary directory for unzipping
 if(params.unzip_flag == 1)
-    tmp_dir = fullfile(TMS_out_dir, 'tmp_unzip');
+    tmp_dir = fullfile(params.TMS_out_dir, 'tmp_unzip');
     if(~exist(tmp_dir, 'dir'))
         mkdir(tmp_dir);
     end

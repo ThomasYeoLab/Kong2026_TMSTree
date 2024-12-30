@@ -6,12 +6,12 @@ if nargin < 7
     DVARS = '50';
 end
     
-% Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.29.9-MSHBM_NetworkAreal_Updates
+% Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.33.0-An2024_DeepResBat
 CBIG_CODE_DIR = getenv('CBIG_CODE_DIR');
 if isempty(CBIG_CODE_DIR)
     error('CBIG_CODE_DIR environment variable is not set. Please set it to the root directory of the CBIG toolbox.');
-elseif strcmp(CBIG_CODE_DIR, '/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.29.9-MSHBM_NetworkAreal_Updates') == 0
-    error('CBIG_CODE_DIR environment variable is not pointing to the right directory. Please set it to the root directory of the CBIG toolbox.');
+elseif contains(CBIG_CODE_DIR, 'CBIG-0.33.0-An2024_DeepResBat') == 0
+    error('CBIG repo is not using the correct version: CBIG-0.33.0-An2024_DeepResBat');
 end
     
 % extract subject name, which is the last folder in the path
@@ -50,6 +50,15 @@ params.SGCFC_prefix = ['SGC_FC_group_weight_' nrun];
 
 params.unzip_flag = 0;
 CBIG_TMS_SGC_FC_workflow(params);
+
+output_file = fullfile(TMS_out_dir, subname, 'Ind_SGC_FC', 'group_weight', [params.SGCFC_prefix '_DLPFC.nii.gz']);
+if(exist(output_file, 'file'))
+    if exist(tmp_nii_file, 'file')
+        delete(tmp_nii_file);
+    end
+else
+    error('Cannot find the output file: %s', output_file);
+end
 
 end
         

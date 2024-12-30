@@ -58,9 +58,10 @@ function CBIG_TMS_MSHBM_parcellation_workflow(params)
 
 
 CBIG_CODE_DIR = getenv('CBIG_CODE_DIR');
-addpath(genpath(fullfile(CBIG_CODE_DIR,'stable_projects','brain_parcellation','Kong2019_MSHBM')));
-addpath(genpath(fullfile(CBIG_CODE_DIR,'stable_projects','brain_parcellation','Kong2022_ArealMSHBM')));
-
+if (~isdeployed)
+    addpath(genpath(fullfile(CBIG_CODE_DIR,'stable_projects','brain_parcellation','Kong2019_MSHBM')));
+    addpath(genpath(fullfile(CBIG_CODE_DIR,'stable_projects','brain_parcellation','Kong2022_ArealMSHBM')));
+end
 %% check input
 % check if all the necessary fields are specified
 if(~isfield(params,'TMS_out_dir'))
@@ -151,22 +152,22 @@ else
 end
 
 % save params to replicate results
-if ~exist(fullfile(TMS_out_dir, 'params', subname), 'dir')
-    mkdir(fullfile(TMS_out_dir, 'params', subname));
+if ~exist(fullfile(TMS_out_dir, subname,'params'), 'dir')
+    mkdir(fullfile(TMS_out_dir, subname, 'params'));
 end
-save(fullfile(TMS_out_dir, 'params', subname, 'MSHBM_parcellation_workflow_params.mat'), 'params');
+save(fullfile(TMS_out_dir, subname, 'params', 'MSHBM_parcellation_workflow_params.mat'), 'params');
 
-mkdir(fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname));
+mkdir(fullfile(TMS_out_dir, subname, 'MSHBM_networks_ind_vol'));
 
 
 if(strcmp(target_mesh, 'fs_LR_32k'))
     disp(['projecting parcellation from fs_LR_32k to fsaverage for ' subname])
     [lh_labels, rh_labels] = CBIG_project_fsLR2fsaverage(lh_labels, rh_labels,'fs_LR_32k','label',fullfile(TMS_out_dir, 'tmp_par'),'20170508');
-    DLPFC = load(['/mnt/nas/CSC7/Yeolab/Data/CSC_TMSD/preprocess/TMS_data/DLPFC_fs/DLPFC_mask_fsaverage.mat']);
+    DLPFC = load(fullfile(getenv('B1N_LIB_DIR'), 'lib_data', 'group_data', 'DLPFC_fs', 'DLPFC_mask_fsaverage.mat'));
     lh_FS_mesh = CBIG_ReadNCAvgMesh('lh', 'fsaverage', 'sphere', 'cortex');
     rh_FS_mesh = CBIG_ReadNCAvgMesh('rh', 'fsaverage', 'sphere', 'cortex');
 else
-    DLPFC = load(['/mnt/nas/CSC7/Yeolab/Data/CSC_TMSD/preprocess/TMS_data/DLPFC_fs/DLPFC_mask_' target_mesh '.mat']);
+    DLPFC = load(fullfile(getenv('B1N_LIB_DIR'), 'lib_data', 'group_data', 'DLPFC_fs', ['DLPFC_mask_' target_mesh '.mat']));
     lh_FS_mesh = CBIG_ReadNCAvgMesh('lh', target_mesh, 'sphere', 'cortex');
     rh_FS_mesh = CBIG_ReadNCAvgMesh('rh', target_mesh, 'sphere', 'cortex');
 end
@@ -174,13 +175,13 @@ end
 if(params.MNI_flag == 1)
             
     par_extend = CBIG_TMS_MSHBM_extract_networks(lh_labels, rh_labels, lh_FS_mesh, rh_FS_mesh, DLPFC, netids);
-    save(fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname, 'target_ROI_surf.mat'), 'par_extend');
+    save(fullfile(TMS_out_dir, subname, 'MSHBM_networks_ind_vol', 'target_ROI_surf.mat'), 'par_extend');
 
     disp(['projecting parcellation to MNI for ' subname])
     output = CBIG_Projectfsaverage2MNI_Ants(par_extend.lh_labels, par_extend.rh_labels,'nearest');
 
-    MSHBM_MNI1mm_file = fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname, [parcellation_name '_MNI1mm.nii.gz']);
-    MSHBM_MNI2mm_file = fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname, [parcellation_name '_MNI2mm.nii.gz']);
+    MSHBM_MNI1mm_file = fullfile(TMS_out_dir, subname, 'MSHBM_networks_ind_vol', [parcellation_name '_MNI1mm.nii.gz']);
+    MSHBM_MNI2mm_file = fullfile(TMS_out_dir, subname, 'MSHBM_networks_ind_vol', [parcellation_name '_MNI2mm.nii.gz']);
     MRIwrite(output, MSHBM_MNI1mm_file);
 
     disp(['resampling parcellation to MNI2mm for ' subname])
@@ -193,7 +194,7 @@ if(params.MNI_flag == 1)
     gm_mask = MRIread(MNI_gmmask);
 
     MSHBM.vol(gm_mask.vol == 0) = 0;
-    MRIwrite(MSHBM, fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname, 'target_ROI.nii.gz'));
+    MRIwrite(MSHBM, fullfile(TMS_out_dir, subname, 'MSHBM_networks_ind_vol', 'target_ROI.nii.gz'));
 else
 
     %% project parcellation to T1
@@ -214,11 +215,11 @@ else
 
     % project individual surface to individual volume
     % this is the original MSHBM networks
-    system(['export SUBJECTS_DIR=' anat_dir '; mri_aparc2aseg --s ' anat_id ' --o ' TMS_out_dir '/MSHBM_networks_ind_vol/' subname '/' parcellation_name '_' subname '_T1.nii.gz --annot ' parcellation_name]);
+    system(['export SUBJECTS_DIR=' anat_dir '; mri_aparc2aseg --s ' anat_id ' --o ' TMS_out_dir '/' subname '/MSHBM_networks_ind_vol/' parcellation_name '_' subname '_T1.nii.gz --annot ' parcellation_name]);
 
     %% extract relevant networks in DLPFC
     par_extend = CBIG_TMS_MSHBM_extract_networks(lh_labels, rh_labels, lh_FS_mesh, rh_FS_mesh, DLPFC, netids);
-    save(fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname, 'target_ROI_fs.mat'), 'par_extend');
+    save(fullfile(TMS_out_dir, subname, 'MSHBM_networks_ind_vol', 'target_ROI_fs.mat'), 'par_extend');
 
     % project to individual surface
     lh_data_ind_net = MARS_NNInterpolate_kdTree(lh_sess_mesh.vertices, lh_FS_mesh, par_extend.lh_labels');
@@ -230,16 +231,16 @@ else
 
     % project individual surface to individual volume
     % this is the relevant networks within DLPFC
-    system(['export SUBJECTS_DIR=' anat_dir '; mri_aparc2aseg --s ' anat_id ' --o ' TMS_out_dir '/MSHBM_networks_ind_vol/' subname '/' parcellation_name '_' netname '_' subname '_T1.nii.gz --annot ' parcellation_name '_' netname]);
+    system(['export SUBJECTS_DIR=' anat_dir '; mri_aparc2aseg --s ' anat_id ' --o ' TMS_out_dir '/' subname '/MSHBM_networks_ind_vol/' parcellation_name '_' netname '_' subname '_T1.nii.gz --annot ' parcellation_name '_' netname]);
 
     %% binarize the parcellation file. Only relevant network components within DLPFC are kept as 1
-    MSHBM_file = fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname, [parcellation_name '_' netname '_' subname '_T1.nii.gz']);
+    MSHBM_file = fullfile(TMS_out_dir, subname, 'MSHBM_networks_ind_vol', [parcellation_name '_' netname '_' subname '_T1.nii.gz']);
     MSHBM = MRIread(MSHBM_file);
     MSHBM.vol(MSHBM.vol <= 1000) = 0; 
     MSHBM.vol(MSHBM.vol >= 2000) = 0;
     MSHBM.vol(MSHBM.vol ~= 0) = 1;
 
-    MRIwrite(MSHBM, fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname, 'target_ROI.nii.gz'));
+    MRIwrite(MSHBM, fullfile(TMS_out_dir, subname, 'MSHBM_networks_ind_vol', 'target_ROI.nii.gz'));
 end
 
 

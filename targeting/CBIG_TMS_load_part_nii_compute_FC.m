@@ -18,8 +18,9 @@ function CBIG_TMS_load_part_nii_compute_FC(nii_file, SGC_weight_file, DLPFC_mask
 %   - output_file: the output file
 %
 % Written by Ru(by) Kong and CBIG under CBIG TMS license
-
-addpath('/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/Other_toolbox/NIfTI');
+if (~isdeployed)
+    addpath('/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/Other_toolbox/NIfTI');
+end
 tic;
 slice_len=10;    
 

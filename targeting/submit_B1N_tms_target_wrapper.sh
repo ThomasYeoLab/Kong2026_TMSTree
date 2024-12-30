@@ -2,57 +2,116 @@
 # This is a wrapper script to submit the a single job to identify TMS target for a B1N subject at a timepoint
 #
 # This script takes inputs:
-# 1. subname: the subject name
-# 2. t: the timepoint
-# 3. FD: the FD threshold
-# 4. DVARS: the DVARS threshold
-#
-# pass the inputs to the script
-# -s: the subject name
-# -t: the timepoint
-# -f: the framewise displacement threshold
-# -d: the DVARS threshold
-# if -f and -d are not specified, the default values will be used
-#
+# -s: subname, the subject name
+# -t: the timepoint, default is t0
+# -f: FD, the FD threshold, default is 0.2
+# -d: DVARS, the DVARS threshold, default is 50
+# -g: groupname, the group name, default is B1N
+# -c: config file, the configuration file for the resting state preprocessing,
+#     default is $B1N_LIB_DIR/config/TMR_configFD0.2DVARS50.txt
+# -skip-MNI2T1: skip the step of projecting MNI ROIs to T1 space
+# -skip-MSHBM: skip the step of generating personalized parcellations
+# -skip-FC: skip the step of generating individual SGC FC map
+# -skip-target: skip the step of identifying TMS targets
 
-while getopts "g:s:t:f:d:" opt; do
-  case $opt in
-    g) groupname="$OPTARG"
-    ;;
-    s) subname="$OPTARG"
-    ;;
-    t) t="$OPTARG"
-    ;;
-    f) FD="$OPTARG"
-    ;;
-    d) DVARS="$OPTARG"
-    ;;
-    \?) echo "Usage: cmd [-g] [-s] [-t] [-f] [-d]"
-    ;;
-  esac
+# Default values for parameters
+subname=""
+t="t0"
+FD="0.2"
+DVARS="50"
+groupname="B1N"
+CONFIG_FILE="$B1N_LIB_DIR/config/TMR_configFD0.2DVARS50.txt"
+skip_MNI2T1=false
+skip_MSHBM=false
+skip_FC=false
+skip_target=false
+
+# Function to display usage
+usage() {
+    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>] [--skip-MNI2T1] [--skip-MSHBM] [--skip-FC] [--skip-target]"
+    exit 1
+}
+
+# Parse input arguments
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -s)
+            subname="$2"
+            shift 2
+            ;;
+        -t)
+            t="$2"
+            shift 2
+            ;;
+        -f)
+            FD="$2"
+            shift 2
+            ;;
+        -d)
+            DVARS="$2"
+            shift 2
+            ;;
+        -g)
+            groupname="$2"
+            shift 2
+            ;;
+        -c)
+            CONFIG_FILE="$2"
+            shift 2
+            ;;
+        --skip-MNI2T1)
+            skip_MNI2T1=true
+            shift
+            ;;
+        --skip-MSHBM)
+            skip_MSHBM=true
+            shift
+            ;;
+        --skip-FC)
+            skip_FC=true
+            shift
+            ;;
+        --skip-target)
+            skip_target=true
+            shift
+            ;;
+        *)
+            echo "Unknown option: $1"
+            usage
+            ;;
+    esac
 done
 
-if [ -z "$FD" ]; then
-  FD=0.2
+# Check if mandatory arguments are provided
+if [[ -z "$subname" ]]; then
+    echo "Error: -s <subname> is required."
+    usage
 fi
 
-if [ -z "$DVARS" ]; then
-  DVARS=50
-fi
-
-set_env_cmd="source /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/2024_B1N_scripts/config/config.sh"
+source $B1N_CODE_DIR/config/config.sh
 
 # LOG_DIR: the directory where the logs are stored
-LOG_DIR=/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/${groupname}/TMS_results/logs/${subname}/${subname}_${t}
+LOG_DIR=${B1N_OUT_DIR}/${groupname}/TMS_results/logs/${subname}/${subname}_${t}
 
 if [ ! -d $LOG_DIR ]; then
   mkdir -p $LOG_DIR
 fi
 
-cmd="$set_env_cmd; cd /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/2024_B1N_scripts/targeting;"
-cmd="$cmd matlab -nosplash -nodisplay -nodesktop -r "
-cmd="$cmd \"clear;clc;close all;B1N_tms_target_wrapper \
-$groupname $subname $t $FD $DVARS; exit; \" "
+cmd="sh ${B1N_CODE_DIR}/targeting/B1N_tms_target_wrapper.sh \
+-g $groupname -s $subname -t $t -f $FD -d $DVARS"
+if [ "$skip_MNI2T1" = true ]; then
+    cmd="$cmd --skip-MNI2T1"
+fi
+if [ "$skip_MSHBM" = true ]; then
+    cmd="$cmd --skip-MSHBM"
+fi
+if [ "$skip_FC" = true ]; then
+    cmd="$cmd --skip-FC"
+fi
+if [ "$skip_target" = true ]; then
+    cmd="$cmd --skip-target"
+fi
+
 cmd="$cmd | tee -a $LOG_DIR/tms_target"
 
 $CBIG_CODE_DIR/setup/CBIG_pbsubmit -cmd "${cmd}" -walltime 10:00:00 -mem 80G -name "${subname}" -ncpus 4
