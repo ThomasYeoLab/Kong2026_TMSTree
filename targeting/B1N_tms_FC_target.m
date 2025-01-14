@@ -1,11 +1,17 @@
-function B1N_tms_FC_target(PREPROC_REST_DIR, RECON_ALL_DIR, EPILL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir)
+function B1N_tms_FC_target(PREPROC_REST_DIR, RECON_ALL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir, reduce_mem_flag)
 
-% Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.29.9-MSHBM_NetworkAreal_Updates
+if nargin < 7
+    reduce_mem_flag = 0;
+else
+    reduce_mem_flag = str2double(reduce_mem_flag);
+end
+    
+% Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.33.0-An2024_DeepResBat
 CBIG_CODE_DIR = getenv('CBIG_CODE_DIR');
 if isempty(CBIG_CODE_DIR)
     error('CBIG_CODE_DIR environment variable is not set. Please set it to the root directory of the CBIG toolbox.');
-elseif strcmp(CBIG_CODE_DIR, '/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.29.9-MSHBM_NetworkAreal_Updates') == 0
-    error('CBIG_CODE_DIR environment variable is not pointing to the right directory. Please set it to the root directory of the CBIG toolbox.');
+elseif contains(CBIG_CODE_DIR, 'CBIG-0.33.0-An2024_DeepResBat') == 0
+    error('CBIG repo is not using the correct version: CBIG-0.33.0-An2024_DeepResBat');
 end
 
 % extract subname from BETsurf_DIR
@@ -35,16 +41,19 @@ params.gmmask = fullfile(MASK_DIR, 'gm_mask.bin.nii.gz');
 params.loosebrainmask = fullfile(MASK_DIR, 'loosebrainmask.bin.nii.gz');
 params.refnii = fullfile(PREPROC_REST_DIR, 'vol','norm.nii.gz');
 params.outskin_mesh_file = fullfile(BETsurf_DIR, 'orig_bet_outskin_mesh.nii.gz');
-params.MSHBM_target_ROI = fullfile(TMS_out_dir, 'MSHBM_networks_ind_vol', subname, 'target_ROI.nii.gz');
-params.target_out_dir = fullfile(TMS_out_dir, 'target_results', 'group_weight', subname);
-params.M1_out_dir = fullfile(TMS_out_dir, 'M1_results', 'group_weight', subname);
+params.MSHBM_target_ROI = fullfile(TMS_out_dir, subname,'MSHBM_networks_ind_vol', 'target_ROI.nii.gz');
+params.target_out_dir = fullfile(TMS_out_dir, subname, 'target_results', 'group_weight');
+params.M1_out_dir = fullfile(TMS_out_dir, subname, 'M1_results', 'group_weight');
 for nrun = 1:length(runtrainset)
-    params.seed_map_file{nrun} = fullfile(TMS_out_dir, 'Ind_SGC_FC', 'group_weight', subname, ['SGC_FC_group_weight_' runtrainset{nrun} '.nii.gz']);
+    if reduce_mem_flag == 0
+        params.seed_map_file{nrun} = fullfile(TMS_out_dir, subname, 'Ind_SGC_FC', 'group_weight', ['SGC_FC_group_weight_' runtrainset{nrun} '.nii.gz']);
+    else
+        params.seed_map_file{nrun} = fullfile(TMS_out_dir, subname, 'Ind_SGC_FC', 'group_weight', ['SGC_FC_group_weight_' runtrainset{nrun} '_T2toT1.nii.gz']);
+    end
 end
-params.M1_target_ROI = fullfile(TMS_out_dir, 'MSHBM_400ROI_ind_vol', subname, 'target_ROI.nii.gz');
+params.M1_target_ROI = fullfile(TMS_out_dir, subname, 'MSHBM_400ROI_ind_vol', 'target_ROI.nii.gz');
 params.lh_pial_surf = fullfile(RECON_ALL_DIR, 'surf','lh.pial');
-params.BeamF3_entry_file = fullfile(EPILL_DIR, [subname '_pill_loc.txt']);
-params.BeamF3_output_file = fullfile(TMS_out_dir, 'BeamF3', subname, 'BeamF3_entry_target.mat');
+params.reduce_mem_flag = reduce_mem_flag;
 
 % identify M1 target
 CBIG_TMS_M1_target_scalp(params);

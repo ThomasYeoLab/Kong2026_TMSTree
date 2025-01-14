@@ -6,12 +6,12 @@ if nargin < 7
     DVARS = '50';
 end
 
-% Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.29.9-MSHBM_NetworkAreal_Updates
+% Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.33.0-An2024_DeepResBat
 CBIG_CODE_DIR = getenv('CBIG_CODE_DIR');
 if isempty(CBIG_CODE_DIR)
     error('CBIG_CODE_DIR environment variable is not set. Please set it to the root directory of the CBIG toolbox.');
-elseif strcmp(CBIG_CODE_DIR, '/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.29.9-MSHBM_NetworkAreal_Updates') == 0
-    error('CBIG_CODE_DIR environment variable is not pointing to the right directory. Please set it to the root directory of the CBIG toolbox.');
+elseif contains(CBIG_CODE_DIR, 'CBIG-0.33.0-An2024_DeepResBat') == 0
+    error('CBIG repo is not using the correct version: CBIG-0.33.0-An2024_DeepResBat');
 end
 
 % extract subject name, which is the last folder in the path
@@ -46,7 +46,7 @@ else
         params.rh_fMRI_list{bld} = fullfile(PREPROC_REST_DIR, 'surf', params.rh_fMRI_list{bld}.name);
         
     end
-    CBIG_TMS_MSHBM_parcellation_workflow(params);
+%     CBIG_TMS_MSHBM_parcellation_workflow(params);
 
     params.project_dir = gMSHBM_out_dir;
     CBIG_TMS_gMSHBM_parcellation_workflow(params);

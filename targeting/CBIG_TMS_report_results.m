@@ -19,11 +19,17 @@ function CBIG_TMS_report_results(params)
 % Written by Ru(by) Kong and CBIG under CBIG TMS license
 
 % load M1 results
-M1_centroid_data = load(fullfile(params.M1_out_dir, 'MSHBM_target_results', 'M1_target_results.mat'));
+if (params.reduce_mem_flag == 0)
+    M1_centroid_data = load(fullfile(params.M1_out_dir, 'MSHBM_target_results', 'M1_target_results.mat'));
+    % load target results
+    target_centroid_data = load(fullfile(params.target_out_dir, 'MSHBM_scalp_target_results', 'MSHBM_target_results.mat'));
+else
+    M1_centroid_data = load(fullfile(params.M1_out_dir, 'MSHBM_target_results_LITE', 'M1_target_results.mat'));
+    % load target results
+    target_centroid_data = load(fullfile(params.target_out_dir, 'MSHBM_scalp_target_results_LITE', 'MSHBM_target_results.mat'));
+end
 M1_centroid_ras = M1_centroid_data.cen_info.cenRAS(1:3,:);
 
-% load target results
-target_centroid_data = load(fullfile(params.target_out_dir, 'MSHBM_scalp_target_results', 'MSHBM_target_results.mat'));
 % Find unique rows without reordering and preserving the first occurrence
 [C, ia, ~] = unique(target_centroid_data.Opt.cenRAS, 'rows', 'stable');
 % Extract the unique rows in their original order
@@ -43,7 +49,11 @@ AddMT = round(M1_target_dist*3);
 target_T = array2table([target_centroid_ras scalp_dist_target M1_target_dist AddMT], 'VariableNames', {'x', 'y', 'z', 'distance_to_scalp', 'distance_to_M1', 'add_MT'});
 
 % print results
-txt_file = fullfile(params.target_out_dir, 'MSHBM_scalp_target_results', [params.subname '_MSHBM_target_coordinates_report.txt']);
+if (params.reduce_mem_flag == 0)
+    txt_file = fullfile(params.target_out_dir, 'MSHBM_scalp_target_results', [params.subname '_MSHBM_target_coordinates_report.txt']);
+else
+    txt_file = fullfile(params.target_out_dir, 'MSHBM_scalp_target_results_LITE', [params.subname '_MSHBM_target_coordinates_report.txt']);
+end
 disp('============== M1 coordinates ============== ')
 disp(M1_T)
 disp('============ FC Target coordinates ============ ')

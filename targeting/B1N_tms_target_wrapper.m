@@ -1,12 +1,12 @@
 function B1N_tms_target_wrapper(groupname,subname,t,FD,DVARS)
 
-    % Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.29.9-MSHBM_NetworkAreal_Updates
+    % Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.33.0-An2024_DeepResBat
     CBIG_CODE_DIR = getenv('CBIG_CODE_DIR');
     disp(CBIG_CODE_DIR);
     if isempty(CBIG_CODE_DIR)
         error('CBIG_CODE_DIR environment variable is not set. Please set it to the root directory of the CBIG toolbox.');
-    elseif strcmp(CBIG_CODE_DIR, '/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.29.9-MSHBM_NetworkAreal_Updates') == 0
-        error('CBIG_CODE_DIR environment variable is not pointing to the right directory. Please set it to the root directory of the CBIG toolbox.');
+    elseif contains(CBIG_CODE_DIR, 'CBIG-0.33.0-An2024_DeepResBat') == 0
+        error('CBIG repo is not using the correct version: CBIG-0.33.0-An2024_DeepResBat');
     end
     % if FD and DVARS are not provided, use the default values
     if nargin < 4
@@ -23,7 +23,6 @@ function B1N_tms_target_wrapper(groupname,subname,t,FD,DVARS)
     gMSHBM_out_dir = ['/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/' groupname '/TMS_results/gMSHBM_parcellation/' subname '/' subname '_' t];
     TMS_out_dir = ['/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/' groupname '/TMS_results'];
     BETsurf_DIR = ['/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/' groupname '/Preproc/BETsurf/' subname '/' subname '_' t];
-    EPILL_DIR = ['/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/' groupname '/Raw/NIFTI_remove_pill/' subname '/' subname '_' t];
     
     %MNI ROIs
     DLPFC_MNI2mm = '/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/2024_B1N/lib_data/group_data/MNI_ROIs/DLPFCsphere_bin.nii.gz';
@@ -60,4 +59,4 @@ function B1N_tms_target_wrapper(groupname,subname,t,FD,DVARS)
         B1N_tms_generate_FC(PREPROC_REST_DIR, ROI_out_dir, FC_out_dir, TMS_out_dir, BOLD_remain{1}{bld}, FD, DVARS);
     end
     % identify M1 target location and FC-guided DLPFC TMS target
-    B1N_tms_FC_target(PREPROC_REST_DIR, RECON_ALL_DIR, EPILL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir)
+    B1N_tms_FC_target(PREPROC_REST_DIR, RECON_ALL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir)

@@ -89,6 +89,7 @@ fi
 
 # DLPFC ROI is 1
 DLPFC_ROI_T1=$ROI_out_dir/DLPFC_ROI_${subname}_T1.nii.gz
+SGC_ROI_T1=$ROI_out_dir/SGC_ROI_${subname}_T1.nii.gz
 SGC_FC_T1=$FC_out_dir/SGC_FC_${subname}_T1.nii.gz
 
 # Project ROIs to surface. This is for visualization purpose.
@@ -123,3 +124,47 @@ else
     echo "SGC_FC_${subname}_T1_exclude_DLPFC_GMonly.nii.gz does not exist. Fail!"
     exit 1
 fi
+
+# reduce memory option
+echo "For purpose of reducing memory, project from T1 to T2"
+# T2 space
+# check how many runs are there
+BOLD_remain=$PREPROC_REST_DIR/logs/${subname}.bold
+# BOLD_remain only has 1 row and multiple columns
+# check if BOLD_remain is empty
+if [ ! -s $BOLD_remain ]; then
+    echo "No BOLD files found after preprocessing"
+    exit 1
+fi
+# assign the first row of BOLD_remain to BOLD_runs
+BOLD_runs=$(awk 'NR==1' $BOLD_remain)
+for nrun in $BOLD_runs; do
+    gm_mask_T2=$MASK_DIR/gm_mask_${nrun}_T2.bin.nii.gz
+    SGC_FC_T2=$FC_out_dir/SGC_FC_${subname}_${nrun}_T2.nii.gz
+    DLPFC_ROI_T2=$ROI_out_dir/DLPFC_ROI_${subname}_${nrun}_T2.nii.gz
+    SGC_ROI_T2=$ROI_out_dir/SGC_ROI_${subname}_${nrun}_T2.nii.gz
+
+    # Project ROIs and SGC FC map from T1 to T2 space. This is for reduce memory option
+    echo "projecting from T1 to T2 for $subname $nrun"
+    reg_file="$PREPROC_REST_DIR/bold/${nrun}/${subname}_bld${nrun}_*_reg.dat"
+    mri_vol2vol --mov $gm_mask_T2 --targ $SGC_FC_T1 --o $SGC_FC_T2 --reg $reg_file --inv --interp trilin
+    mri_vol2vol --mov $gm_mask_T2 --targ $DLPFC_ROI_T1 --o $DLPFC_ROI_T2 --reg $reg_file --inv --interp nearest
+    mri_vol2vol --mov $gm_mask_T2 --targ $SGC_ROI_T1 --o $SGC_ROI_T2 --reg $reg_file --inv --interp nearest
+
+    SGC_FC_T2_mask=$FC_out_dir/SGC_FC_${subname}_${nrun}_T2_exclude_DLPFC_GMonly.nii.gz
+    inv_DLPFC=$FC_out_dir/inv_DLPFC_${nrun}_T2.nii.gz
+
+    echo "mask out DLPFC and apply gray matter mask for T2"
+    # inverse the DLPFC mask to exclude the DLPFC
+    fslmaths $DLPFC_ROI_T2 -mul -1 -add 1 $inv_DLPFC
+    fslmaths $SGC_FC_T2 -mul $inv_DLPFC $SGC_FC_T2_mask
+    # apply gray matter mask
+    fslmaths $SGC_FC_T2_mask -mul $gm_mask_T2 $SGC_FC_T2_mask
+    rm $inv_DLPFC
+    if [ -f $SGC_FC_T2_mask ]; then
+        echo "SGC_FC_${subname}_${nrun}_T2_exclude_DLPFC_GMonly.nii.gz done."
+    else
+        echo "SGC_FC_${subname}_${nrun}_T2_exclude_DLPFC_GMonly.nii.gz does not exist. Fail!"
+        exit 1
+    fi
+done
