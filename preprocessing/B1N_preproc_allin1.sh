@@ -13,6 +13,7 @@
 # -skip-preproc-fMRI: skip the step of processing fMRI image
 # -skip-func2T1: skip the step of projecting processed functional data to T1 space
 # -skip-BETsurf: skip the step of obtaining scalp surface mesh using BET
+# -reduce-mem: reduce memory usage by performing the analysis in T2 space
 
 # Default values for parameters
 subname=""
@@ -20,15 +21,16 @@ t="t0"
 FD="0.2"
 DVARS="50"
 groupname="B1N"
-CONFIG_FILE="$B1N_LIB_DIR/config/TMR_configFD0.2DVARS50.txt"
+CONFIG_FILE="$B1N_LIB_DIR/lib_data/config/TMR_configFD0.2DVARS50.txt"
 skip_preproc_T1=false
 skip_preproc_fMRI=false
 skip_func2T1=false
 skip_BETsurf=false
+reduce_mem_flag=""
 
 # Function to display usage
 usage() {
-    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>] [--skip-preproc-T1] [--skip-preproc-fMRI] [--skip-func2T1] [--skip-BETsurf]"
+    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>] [--skip-preproc-T1] [--skip-preproc-fMRI] [--skip-func2T1] [--skip-BETsurf] [--reduce-mem]"
     exit 1
 }
 
@@ -75,6 +77,10 @@ while [[ $# -gt 0 ]]; do
             skip_BETsurf=true
             shift
             ;;
+        --reduce-mem)
+            reduce_mem_flag="--reduce-mem"
+            shift
+            ;;
         *)
             echo "Unknown option: $1"
             usage
@@ -99,7 +105,7 @@ echo "Skip Preprocessing T1: $skip_preproc_T1"
 echo "Skip Preprocessing fMRI: $skip_preproc_fMRI"
 echo "Skip Functional-to-T1 Projection: $skip_func2T1"
 echo "Skip BET Surface Mesh: $skip_BETsurf"
-
+echo "Reduce Memory Flag: $reduce_mem_flag"
 
 
 source $B1N_CODE_DIR/config/config.sh
@@ -124,20 +130,27 @@ BETsurf_DIR=${B1N_OUT_DIR}/${groupname}/Preproc/BETsurf/${subname}/${subname}_${
 echo "#######################################"
 echo "#### Step1. Processing T1 image"
 echo "#######################################"
-reconall_log_file="$RECON_ALL_DIR/scripts/recon-all-status.log"
-# Read the last line of the log file
-reconall_last_line=$(tail -n 1 "$reconall_log_file")
 
 # if skip_preproc_T1 is false, run recon-all
 # if not, check if the log file contains "finished without error" and proceed
 if [ "$skip_preproc_T1" = true ]; then
-    if [[ "$reconall_last_line" == *"finished without error"* ]]; then
-        echo "Reconall has already been run. Skip this step. Proceeding..."
-    else
-        echo "The last line of the log file: $reconall_last_line"
-        echo "Log file: $reconall_log_file"
-        echo "Error: The log does not indicate successful completion of reconall."
+    reconall_log_file="$RECON_ALL_DIR/scripts/recon-all-status.log"
+    # Check if the log file exists
+    if [ ! -f $reconall_log_file ]; then
+        echo "Log file: $reconall_log_file missing"
+        echo "Error: The log file does not exist."
         exit 1
+    else
+        # Read the last line of the log file
+        reconall_last_line=$(tail -n 1 "$reconall_log_file")
+        if [[ "$reconall_last_line" == *"finished without error"* ]]; then
+            echo "Reconall has already been run. Skip this step. Proceeding..."
+        else
+            echo "The last line of the log file: $reconall_last_line"
+            echo "Log file: $reconall_log_file"
+            echo "Error: The log does not indicate successful completion of reconall."
+            exit 1
+        fi
     fi
 else
     # run recon-all
@@ -147,15 +160,25 @@ else
     echo $reconall_cmd
     eval $reconall_cmd
 
-    # Check if it contains "finished without error"
-    if [[ "$reconall_last_line" == *"finished without error"* ]]; then
-        echo "The process finished without error. Proceeding..."
-        # Add your proceed logic here
-    else
-        echo "The last line of the log file: $reconall_last_line"
-        echo "Log file: $reconall_log_file"
-        echo "Error: The log does not indicate successful completion of reconall."
+    reconall_log_file="$RECON_ALL_DIR/scripts/recon-all-status.log"
+    # Check if the log file exists
+    if [ ! -f $reconall_log_file ]; then
+        echo "Log file: $reconall_log_file missing"
+        echo "Error: The log file does not exist."
         exit 1
+    else
+        # Read the last line of the log file
+        reconall_last_line=$(tail -n 1 "$reconall_log_file")
+        # Check if it contains "finished without error"
+        if [[ "$reconall_last_line" == *"finished without error"* ]]; then
+            echo "The process finished without error. Proceeding..."
+            # Add your proceed logic here
+        else
+            echo "The last line of the log file: $reconall_last_line"
+            echo "Log file: $reconall_log_file"
+            echo "Error: The log does not indicate successful completion of reconall."
+            exit 1
+        fi
     fi
 fi
 
@@ -208,7 +231,12 @@ fi
 # assign the first row of BOLD_remain to BOLD_runs
 BOLD_runs=$(awk 'NR==1' $BOLD_remain)
 for nrun in $BOLD_runs; do
-    preproc_fun2T1_lastoutfile="$PREPROC_REST_DIR/bold/$nrun/${subname}_${t}_bld${nrun}_*_T1_sm${sm}_loosemask.nii.gz"
+    if [ "$reduce_mem_flag" = "--reduce-mem" ]; then
+        sm_reduce=$(($sm+2))
+        preproc_fun2T1_lastoutfile="$PREPROC_REST_DIR/bold/$nrun/${subname}_${t}_bld${nrun}_*_sm${sm}_loosemask.nii.gz"
+    else
+        preproc_fun2T1_lastoutfile="$PREPROC_REST_DIR/bold/$nrun/${subname}_${t}_bld${nrun}_*_T1_sm${sm}_loosemask.nii.gz"
+    fi
     if [ "$skip_func2T1" = true ]; then
         if [ -f $preproc_fun2T1_lastoutfile ]; then
             echo "Processed functional data already projected to T1 space. Skip this step. Proceeding..."
@@ -219,7 +247,7 @@ for nrun in $BOLD_runs; do
     else
         echo "Projecting run $nrun to T1 space ..."
         preproc_fun2T1_cmd=$B1N_CODE_DIR/preprocessing/B1N_preproc_func2T1.sh
-        preproc_fun2T1_cmd="$preproc_fun2T1_cmd -p $PREPROC_REST_DIR -r $RECON_ALL_DIR -m $MASK_DIR -u $nrun -h $sm"
+        preproc_fun2T1_cmd="$preproc_fun2T1_cmd -p $PREPROC_REST_DIR -r $RECON_ALL_DIR -m $MASK_DIR -u $nrun -h $sm $reduce_mem_flag"
         echo $preproc_fun2T1_cmd
         eval $preproc_fun2T1_cmd
         preproc_fun2T1_cmd=""

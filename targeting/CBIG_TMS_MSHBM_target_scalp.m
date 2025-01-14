@@ -52,6 +52,11 @@ function [cen_info,Opt] = CBIG_TMS_MSHBM_target_scalp(params)
 
     
 % Check input
+if(~isfield(params, 'reduce_mem_flag'))
+    reduce_mem_flag = 0;
+else
+    reduce_mem_flag = params.reduce_mem_flag;
+end
 if(~isfield(params, 'inv_seedmap'))
     params.inv_seedmap = 0;
 end
@@ -98,8 +103,13 @@ end
 if(~isfield(params, 'target_out_dir'))
     error('Output directory params.target_out_dir is not specified!')
 else
-    params.target_out_dir = fullfile(params.target_out_dir, 'MSHBM_scalp_target_results');
+    if(reduce_mem_flag == 1)
+        params.target_out_dir = fullfile(params.target_out_dir, 'MSHBM_scalp_target_results_LITE');
+    else
+        params.target_out_dir = fullfile(params.target_out_dir, 'MSHBM_scalp_target_results');
+    end
 end
+
 if(~exist(params.target_out_dir, 'dir'))
     mkdir(params.target_out_dir);
 end
@@ -127,6 +137,7 @@ params = CBIG_TMS_cal_scalp_distance(params);
 % compute average seed map
 disp('... Compute average seed map')
 for nrun = 1:length(params.seed_map_file)
+    disp(['... Load seed map ' params.seed_map_file{nrun}])
     curr_seed_map = MRIread(params.seed_map_file{nrun});
     if(nrun == 1)
         seed_map = curr_seed_map;
@@ -480,7 +491,8 @@ end
 
 function FC_cone = compute_centroid_cone_FC(params, coords)
 
-    cone_bash = 'sh /home/rkong/storage/ruby/data/TMS/ClinicalTrials/scripts_utilities/Generate_cone_with_coordinates.sh';
+    B1N_CODE_DIR = getenv('B1N_CODE_DIR');
+    cone_bash = ['sh ' fullfile(B1N_CODE_DIR, 'targeting','CBIG_TMS_generate_cone_with_coordinates.sh')];
     outnii = fullfile(params.target_out_dir, 'tmp_cen');
     
     coordx = num2str(coords(1));
@@ -511,7 +523,8 @@ end
 
 function FC_cone = validate_centroid_cone_FC(params, coords)
 
-    cone_bash = 'sh /home/rkong/storage/ruby/data/TMS/ClinicalTrials/scripts_utilities/Generate_cone_with_coordinates.sh';
+    B1N_CODE_DIR = getenv('B1N_CODE_DIR');
+    cone_bash = ['sh ' fullfile(B1N_CODE_DIR, 'targeting','CBIG_TMS_generate_cone_with_coordinates.sh')];
     outnii = fullfile(params.target_out_dir, 'tmp_cen_vali');
     
     coordx = num2str(coords(1));

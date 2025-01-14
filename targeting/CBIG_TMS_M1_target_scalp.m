@@ -34,10 +34,20 @@ end
 if(~isfield(params, 'small_size'))
     params.small_size = 1;
 end
+if(~isfield(params, 'reduce_mem_flag'))
+    reduce_mem_flag = 0;
+else
+    reduce_mem_flag = params.reduce_mem_flag;
+end
 if(~isfield(params, 'M1_out_dir'))
     error('Output directory params.M1_out_dir is not specified!')
 else
-    params.M1_out_dir = fullfile(params.M1_out_dir, 'MSHBM_target_results');
+    % if reduce_mem_flag is enabled, save the results in a different folder
+    if(reduce_mem_flag == 1)
+        params.M1_out_dir = fullfile(params.M1_out_dir, 'MSHBM_target_results_LITE');
+    else
+        params.M1_out_dir = fullfile(params.M1_out_dir, 'MSHBM_target_results');
+    end
 end
 if(~exist(params.M1_out_dir, 'dir'))
     mkdir(params.M1_out_dir);

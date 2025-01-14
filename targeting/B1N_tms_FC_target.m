@@ -1,5 +1,11 @@
-function B1N_tms_FC_target(PREPROC_REST_DIR, RECON_ALL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir)
+function B1N_tms_FC_target(PREPROC_REST_DIR, RECON_ALL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir, reduce_mem_flag)
 
+if nargin < 7
+    reduce_mem_flag = 0;
+else
+    reduce_mem_flag = str2double(reduce_mem_flag);
+end
+    
 % Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.33.0-An2024_DeepResBat
 CBIG_CODE_DIR = getenv('CBIG_CODE_DIR');
 if isempty(CBIG_CODE_DIR)
@@ -39,10 +45,15 @@ params.MSHBM_target_ROI = fullfile(TMS_out_dir, subname,'MSHBM_networks_ind_vol'
 params.target_out_dir = fullfile(TMS_out_dir, subname, 'target_results', 'group_weight');
 params.M1_out_dir = fullfile(TMS_out_dir, subname, 'M1_results', 'group_weight');
 for nrun = 1:length(runtrainset)
-    params.seed_map_file{nrun} = fullfile(TMS_out_dir, subname, 'Ind_SGC_FC', 'group_weight', ['SGC_FC_group_weight_' runtrainset{nrun} '.nii.gz']);
+    if reduce_mem_flag == 0
+        params.seed_map_file{nrun} = fullfile(TMS_out_dir, subname, 'Ind_SGC_FC', 'group_weight', ['SGC_FC_group_weight_' runtrainset{nrun} '.nii.gz']);
+    else
+        params.seed_map_file{nrun} = fullfile(TMS_out_dir, subname, 'Ind_SGC_FC', 'group_weight', ['SGC_FC_group_weight_' runtrainset{nrun} '_T2toT1.nii.gz']);
+    end
 end
 params.M1_target_ROI = fullfile(TMS_out_dir, subname, 'MSHBM_400ROI_ind_vol', 'target_ROI.nii.gz');
 params.lh_pial_surf = fullfile(RECON_ALL_DIR, 'surf','lh.pial');
+params.reduce_mem_flag = reduce_mem_flag;
 
 % identify M1 target
 CBIG_TMS_M1_target_scalp(params);

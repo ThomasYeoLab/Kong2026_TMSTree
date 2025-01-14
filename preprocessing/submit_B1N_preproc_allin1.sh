@@ -12,6 +12,7 @@
 # -skip-preproc-fMRI: skip the step of processing fMRI image
 # -skip-func2T1: skip the step of projecting processed functional data to T1 space
 # -skip-BETsurf: skip the step of obtaining scalp surface mesh using BET
+# -reduce-mem: reduce memory usage by performing the analysis in T2 space
 
 # Default values for parameters
 subname=""
@@ -24,10 +25,11 @@ skip_preproc_T1=false
 skip_preproc_fMRI=false
 skip_func2T1=false
 skip_BETsurf=false
+reduce_mem=false
 
 # Function to display usage
 usage() {
-    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>] [--skip-preproc-T1] [--skip-preproc-fMRI] [--skip-func2T1] [--skip-BETsurf]"
+    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>] [--skip-preproc-T1] [--skip-preproc-fMRI] [--skip-func2T1] [--skip-BETsurf] [--reduce-mem]"
     exit 1
 }
 
@@ -74,6 +76,10 @@ while [[ $# -gt 0 ]]; do
             skip_BETsurf=true
             shift
             ;;
+        --reduce-mem)
+            reduce_mem=true
+            shift
+            ;;
         *)
             echo "Unknown option: $1"
             usage
@@ -97,8 +103,8 @@ if [ ! -d $LOG_DIR ]; then
 fi
 
 mem_requested=150G
-
-cmd="sh ${B1N_CODE_DIR}/preprocessing/B1N_preproc_allin1.sh -s $subname -t $t -f $FD -d $DVARS -g ${groupname} -c ${CONFIG_FILE}"
+ncpus=4
+cmd="sh ${B1N_CODE_DIR}/preprocessing/B1N_preproc_allin1.sh -s $subname -t $t -f $FD -d $DVARS -g \"${groupname}\" -c ${CONFIG_FILE}"
 if [ "$skip_preproc_T1" = true ]; then
     cmd="$cmd --skip-preproc-T1"
 fi
@@ -108,9 +114,14 @@ fi
 if [ "$skip_func2T1" = true ]; then
     cmd="$cmd --skip-func2T1"
     mem_requested=32G
+    ncpus=1
 fi
 if [ "$skip_BETsurf" = true ]; then
     cmd="$cmd --skip-BETsurf"
 fi
-
-$CBIG_CODE_DIR/setup/CBIG_pbsubmit -cmd "${cmd}" -walltime 40:00:00 -mem $mem_requested -ncpus 4 -name "${subname}_${t}" -joberr "${LOG_DIR}/preproc_allin1.err" -jobout "${LOG_DIR}/preproc_allin1.out"
+if [ "$reduce_mem" = true ]; then
+    cmd="$cmd --reduce-mem"
+    mem_requested=32G
+    ncpus=1
+fi
+$CBIG_CODE_DIR/setup/CBIG_pbsubmit -cmd "${cmd}" -walltime 40:00:00 -mem $mem_requested -ncpus $ncpus -name "${subname}_${t}" -joberr "${LOG_DIR}/preproc_allin1_${reduce_mem}.err" -jobout "${LOG_DIR}/preproc_allin1_${reduce_mem}.out"

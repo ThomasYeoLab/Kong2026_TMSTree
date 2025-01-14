@@ -11,6 +11,7 @@
 # -skip-MSHBM: skip the step of generating personalized parcellations
 # -skip-FC: skip the step of generating individual SGC FC map
 # -skip-target: skip the step of identifying TMS targets
+# -reduce-mem: reduce memory usage by performing the analysis in T2 space
 
 # Default values for parameters
 subname=""
@@ -22,10 +23,11 @@ skip_MNI2T1=false
 skip_MSHBM=false
 skip_FC=false
 skip_target=false
+reduce_mem=false
 
 # Function to display usage
 usage() {
-    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [--skip-MNI2T1] [--skip-MSHBM] [--skip-FC] [--skip-target]"
+    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [--skip-MNI2T1] [--skip-MSHBM] [--skip-FC] [--skip-target] [--reduce-mem]"
     exit 1
 }
 
@@ -68,6 +70,10 @@ while [[ $# -gt 0 ]]; do
             skip_target=true
             shift
             ;;
+        --reduce-mem)
+            reduce_mem=true
+            shift
+            ;;
         *)
             echo "Unknown option: $1"
             usage
@@ -81,6 +87,13 @@ if [[ -z "$subname" ]]; then
     usage
 fi
 
+# Check if reduce_mem is set
+if [ "$reduce_mem" == true ]; then
+    echo "!!! Reduce Memory Enabled !!!"
+    reduce_mem_flag="1"
+else
+    reduce_mem_flag="0"
+fi
 
 source $B1N_CODE_DIR/config/config.sh
 
@@ -208,7 +221,11 @@ fi
 # assign the first row of BOLD_remain to BOLD_runs
 BOLD_runs=$(awk 'NR==1' $BOLD_remain)
 for nrun in $BOLD_runs; do
-    step3_lastoutfile=${TMS_out_dir}/${subname}_${t}/Ind_SGC_FC/group_weight/SGC_FC_group_weight_${nrun}_DLPFC.nii.gz
+    if [ "$reduce_mem" == true ]; then
+        step3_lastoutfile=${TMS_out_dir}/${subname}_${t}/Ind_SGC_FC/group_weight/SGC_FC_group_weight_${nrun}_T2toT1_DLPFC.nii.gz
+    else
+        step3_lastoutfile=${TMS_out_dir}/${subname}_${t}/Ind_SGC_FC/group_weight/SGC_FC_group_weight_${nrun}_DLPFC.nii.gz
+    fi
     if [ "$skip_FC" == true ]; then
         if [ -s $step3_lastoutfile ]; then
             echo "Individual SGC FC map for run ${nrun} has been generated. Skip this step."
@@ -222,7 +239,7 @@ for nrun in $BOLD_runs; do
         # B1N_tms_generate_FC: the compiled code for generating individual SGC FC map
         echo "Generating individual SGC FC map for run ${nrun} ..."
         step3_cmd=${B1N_CODE_DIR}/targeting/B1N_tms_generate_FC
-        step3_cmd="$step3_cmd ${PREPROC_REST_DIR} ${ROI_out_dir} ${FC_out_dir} ${TMS_out_dir} ${nrun} ${FD} ${DVARS}"
+        step3_cmd="$step3_cmd ${PREPROC_REST_DIR} ${ROI_out_dir} ${FC_out_dir} ${TMS_out_dir} ${nrun} ${FD} ${DVARS} ${reduce_mem_flag}"
         echo $step3_cmd
         eval $step3_cmd
         step3_cmd=""
@@ -237,7 +254,11 @@ done
 echo "#######################################"
 echo "#### Step4. Identify TMS targets"
 echo "#######################################"
-step4_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results/${subname}_${t}_MSHBM_target_coordinates_report.txt
+if [ "$reduce_mem" == true ]; then
+    step4_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results_LITE/${subname}_${t}_MSHBM_target_coordinates_report.txt
+else
+    step4_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results/${subname}_${t}_MSHBM_target_coordinates_report.txt
+fi
 if [ "$skip_target" == true ]; then
     if [ -s $step4_lastoutfile ]; then
         echo "TMS targets have been identified. Skip this step."
@@ -249,7 +270,7 @@ if [ "$skip_target" == true ]; then
 else
     # B1N_tms_FC_target: the compiled code for identifying TMS targets
     step4_cmd=${B1N_CODE_DIR}/targeting/B1N_tms_FC_target
-    step4_cmd="$step4_cmd ${PREPROC_REST_DIR} ${RECON_ALL_DIR} ${MASK_DIR} ${BETsurf_DIR} ${ROI_out_dir} ${TMS_out_dir}"
+    step4_cmd="$step4_cmd ${PREPROC_REST_DIR} ${RECON_ALL_DIR} ${MASK_DIR} ${BETsurf_DIR} ${ROI_out_dir} ${TMS_out_dir} ${reduce_mem_flag}"
     echo $step4_cmd
     eval $step4_cmd
     if [ ! -s $step4_lastoutfile ]; then
