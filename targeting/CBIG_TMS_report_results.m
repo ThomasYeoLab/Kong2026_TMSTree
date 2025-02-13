@@ -28,19 +28,31 @@ else
     % load target results
     target_centroid_data = load(fullfile(params.target_out_dir, 'MSHBM_scalp_target_results_LITE', 'MSHBM_target_results.mat'));
 end
-M1_centroid_ras = M1_centroid_data.cen_info.cenRAS(1:3,:);
+% check if there are more than 3 targets, if so, only keep the first 3, else keep all
+num_M1 = size(M1_centroid_data.cen_info.cenRAS,1);
+if num_M1 > 3
+    M1_centroid_ras = M1_centroid_data.cen_info.cenRAS(1:3,:);
+else
+    M1_centroid_ras = M1_centroid_data.cen_info.cenRAS;
+end
 
 % Find unique rows without reordering and preserving the first occurrence
 [C, ia, ~] = unique(target_centroid_data.Opt.cenRAS, 'rows', 'stable');
 % Extract the unique rows in their original order
 unique_targets = target_centroid_data.Opt.cenRAS(ia, :);
-target_centroid_ras = unique_targets(1:3,:);
-[unique_targets_sort_z,~] = sortrows(unique_targets(4:end,:),3,'descend');
-target_centroid_ras = [target_centroid_ras; unique_targets_sort_z(1,:)];
+% check if there are more than 3 targets, if so, only keep the first 3, else keep all
+num_targets = size(unique_targets,1);
+if num_targets > 3
+    target_centroid_ras = unique_targets(1:3,:);
+else
+    target_centroid_ras = unique_targets;
+end
 
 
 scalp_dist_M1 = CBIG_TMS_cal_scalp_distance_ras(params.outskin_mesh_file, M1_centroid_ras');
 scalp_dist_target = CBIG_TMS_cal_scalp_distance_ras(params.outskin_mesh_file, target_centroid_ras');
+[scalp_dist_target,idx] = sort(scalp_dist_target,'ascend');
+target_centroid_ras = target_centroid_ras(idx,:);
 
 M1_T = array2table(M1_centroid_ras, 'VariableNames', {'x', 'y', 'z'});
 M1_scalp_dist = mean(scalp_dist_M1);
