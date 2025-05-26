@@ -64,7 +64,7 @@ if (reduce_mem_flag == 0)
 else
     disp('!!! Reduce Memory Enabled !!!');
     fmri_vol_file = fullfile(PREPROC_REST_DIR, 'bold', nrun,...
-                [subname '_bld' nrun '_rest_*' FD '_DVARS' DVARS '_bp_0.009_0.08_sm6_loosemask.nii.gz']);
+                [subname '_bld' nrun '_rest_*' FD '_DVARS' DVARS '_bp_0.009_0.08_sm4_loosemask.nii.gz']);
     % find fmri_vol_file and assign it
     fmri_vol_file = dir(fmri_vol_file);
     fmri_vol_file = fullfile(PREPROC_REST_DIR, 'bold', nrun, fmri_vol_file.name);
