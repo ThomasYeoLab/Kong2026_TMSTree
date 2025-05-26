@@ -1,4 +1,4 @@
-function CBIG_TMS_report_results(params)
+function [M1_T, target_T] = CBIG_TMS_report_results(params)
 
 % CBIG_TMS_report_results(params)
 %
@@ -8,7 +8,6 @@ function CBIG_TMS_report_results(params)
 %   params: structure with the following fields
 %       M1_out_dir: directory containing the M1 targetting results
 %       target_out_dir: directory containing the FC-guided DLPFC targetting results
-%       BeamF3_output_file: file containing the BeamF3 targetting results
 %       subname: subject name
 %       outskin_mesh_file: path to the outskin mesh file
 %

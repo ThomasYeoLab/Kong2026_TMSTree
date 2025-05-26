@@ -1,4 +1,4 @@
-function scalp_dist  = CBIG_TMS_cal_scalp_distance_ras(outskin_mesh_file, target_ras)
+function [scalp_dist, scalp_entry]  = CBIG_TMS_cal_scalp_distance_ras(outskin_mesh_file, target_ras)
 
 % scalp_dist  = CBIG_TMS_cal_scalp_distance_ras(outskin_mesh_file, target_ras)
 %
@@ -30,5 +30,6 @@ all_dist = pdist2(target_ras', outskin_mesh_ras');
 [min_dist, min_idx] = min(all_dist,[],2);
 
 scalp_dist = min_dist;
+scalp_entry = outskin_mesh_ras(:,min_idx);
 
 end

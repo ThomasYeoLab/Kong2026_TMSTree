@@ -11,6 +11,7 @@
 # -skip-MSHBM: skip the step of generating personalized parcellations
 # -skip-FC: skip the step of generating individual SGC FC map
 # -skip-target: skip the step of identifying TMS targets
+# -skip-report: skip the step of generating TMS target report
 # -reduce-mem: reduce memory usage by performing the analysis in T2 space
 
 # Default values for parameters
@@ -23,11 +24,12 @@ skip_MNI2T1=false
 skip_MSHBM=false
 skip_FC=false
 skip_target=false
+skip_report=false
 reduce_mem=false
 
 # Function to display usage
 usage() {
-    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [--skip-MNI2T1] [--skip-MSHBM] [--skip-FC] [--skip-target] [--reduce-mem]"
+    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [--skip-MNI2T1] [--skip-MSHBM] [--skip-FC] [--skip-target] [--skip-report] [--reduce-mem]"
     exit 1
 }
 
@@ -68,6 +70,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --skip-target)
             skip_target=true
+            shift
+            ;;
+        --skip-report)
+            skip_report=true
             shift
             ;;
         --reduce-mem)
@@ -278,3 +284,52 @@ else
         exit 1
     fi
 fi
+
+### Step5. Generate TMS target report
+echo "#######################################"
+echo "#### Step5. Generate TMS target report"
+echo "#######################################"
+if [ "$reduce_mem" == true ]; then
+    step5_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results_LITE/report/B1N_report.pdf
+else
+    step5_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results/report/B1N_report.pdf
+fi
+if [ "$skip_report" == true ]; then
+    if [ -s $step5_lastoutfile ]; then
+        echo "TMS target report has been generated. Skip this step."
+    else
+        echo "ERROR: TMS target report has not been generated. Please run this step."
+        echo "TMS target report missing: $step5_lastoutfile"
+        exit 1
+    fi
+else
+    step5_cmd=${B1N_CODE_DIR}/targeting/B1N_tms_target_report_pdf
+    step5_cmd="$step5_cmd ${PREPROC_REST_DIR} ${RECON_ALL_DIR} ${MASK_DIR} ${BETsurf_DIR} ${ROI_out_dir} ${TMS_out_dir} ${reduce_mem_flag}"
+    echo $step5_cmd
+    eval $step5_cmd
+
+    source activate CBIG_py3
+    python3 ${B1N_CODE_DIR}/targeting/B1N_report.py \
+    --patient_name "NAME" \
+    --nric "NRIC number" \
+    --gender "Female" \
+    --dob "1992-01-01" \
+    --institution_name "National University Hospital" \
+    --account_number "AC123456789" \
+    --subname $subname \
+    --timepoint $t \
+    --groupname $groupname \
+    --reducemem $reduce_mem_flag
+    source deactivate
+
+    if [ ! -s $step5_lastoutfile ]; then
+        echo "ERROR: Step5 failed! No TMS target report found"
+        exit 1
+    fi
+fi
+
+
+
+
+
+

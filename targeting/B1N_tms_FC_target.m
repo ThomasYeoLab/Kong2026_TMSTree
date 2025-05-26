@@ -52,14 +52,14 @@ for nrun = 1:length(runtrainset)
     end
 end
 params.M1_target_ROI = fullfile(TMS_out_dir, subname, 'MSHBM_400ROI_ind_vol', 'target_ROI.nii.gz');
-params.lh_pial_surf = fullfile(RECON_ALL_DIR, 'surf','lh.pial');
 params.reduce_mem_flag = reduce_mem_flag;
 
-% identify M1 target
+% identify backup M1 target
 CBIG_TMS_M1_target_scalp(params);
 % identify FC-guided DLPFC target
 CBIG_TMS_MSHBM_target_scalp(params);
 % report results
-CBIG_TMS_report_results(params);
+% is now an isolated function
+% CBIG_TMS_report_results(params);
 
 end
