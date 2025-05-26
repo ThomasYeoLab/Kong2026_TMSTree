@@ -1,4 +1,4 @@
-B1N_tms_FC_target Executable
+B1N_tms_target_report_pdf Executable
 
 1. Prerequisites for Deployment 
 
@@ -23,12 +23,12 @@ in the MathWorks Documentation Center.
 
 Files to Package for Standalone 
 ================================
--B1N_tms_FC_target 
--run_B1N_tms_FC_target.sh (shell script for temporarily setting environment variables and 
-                           executing the application)
+-B1N_tms_target_report_pdf 
+-run_B1N_tms_target_report_pdf.sh (shell script for temporarily setting environment 
+                                   variables and executing the application)
    -to run the shell script, type
    
-       ./run_B1N_tms_FC_target.sh <mcr_directory> <argument_list>
+       ./run_B1N_tms_target_report_pdf.sh <mcr_directory> <argument_list>
        
     at Linux or Mac command prompt. <mcr_directory> is the directory 
     where version 9.5 of the MATLAB Runtime is installed or the directory where 
@@ -38,12 +38,12 @@ Files to Package for Standalone
     If you have version 9.5 of the MATLAB Runtime installed in 
     /mathworks/home/application/v95, run the shell script as:
     
-       ./run_B1N_tms_FC_target.sh /mathworks/home/application/v95
+       ./run_B1N_tms_target_report_pdf.sh /mathworks/home/application/v95
        
     If you have MATLAB installed in /mathworks/devel/application/matlab, 
     run the shell script as:
     
-       ./run_B1N_tms_FC_target.sh /mathworks/devel/application/matlab
+       ./run_B1N_tms_target_report_pdf.sh /mathworks/devel/application/matlab
 -MCRInstaller.zip
     Note: if end users are unable to download the MATLAB Runtime using the
     instructions in the previous section, include it when building your 
@@ -91,7 +91,7 @@ ${LD_LIBRARY_PATH}:MR/v95/runtime/glnxa64:MR/v95/bin/glnxa64:MR/v95/sys/os/glnxa
         NOTE: The environment variable syntax utilizes forward 
               slashes (/), delimited by colons (:).  
         NOTE: When deploying standalone applications, you can
-              run the shell script file run_B1N_tms_FC_target.sh 
+              run the shell script file run_B1N_tms_target_report_pdf.sh 
               instead of setting environment variables. See 
               section 2 "Files to Deploy and Package".    
 

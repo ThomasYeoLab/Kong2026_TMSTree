@@ -247,7 +247,7 @@ for nrun in $BOLD_runs; do
     else
         echo "Projecting run $nrun to T1 space ..."
         preproc_fun2T1_cmd=$B1N_CODE_DIR/preprocessing/B1N_preproc_func2T1.sh
-        preproc_fun2T1_cmd="$preproc_fun2T1_cmd -p $PREPROC_REST_DIR -r $RECON_ALL_DIR -m $MASK_DIR -u $nrun -h $sm $reduce_mem_flag"
+        preproc_fun2T1_cmd="$preproc_fun2T1_cmd -p $PREPROC_REST_DIR -r $RECON_ALL_DIR -m $MASK_DIR -u $nrun -h $sm $reduce_mem_flag -f $FD -d $DVARS"
         echo $preproc_fun2T1_cmd
         eval $preproc_fun2T1_cmd
         preproc_fun2T1_cmd=""

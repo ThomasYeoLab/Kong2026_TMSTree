@@ -86,7 +86,7 @@ else
 fi
 
 # extract subject name and recon-all parent directory
-subname=$(basename $RECON_ALL_DIR)
+subname=$(basename $PREPROC_REST_DIR)
 ANAT_DIR=$(dirname $RECON_ALL_DIR)
 
 if [ ! -d $MASK_DIR ]; then
