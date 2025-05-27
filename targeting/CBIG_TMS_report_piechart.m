@@ -27,7 +27,7 @@ function CBIG_TMS_report_piechart(lh_labels, rh_labels, colors)
     dpi = 300;   % resolution
     fig = figure('Units', 'inches', 'Position', [1, 1, width, height], ...
                 'PaperUnits', 'inches', 'PaperPosition', [0, 0, width, height], ...
-                'Color', 'w');
+                'Color', 'w','Visible', 'off');
     set(gca, 'Color', 'w');
     set(gca, 'Position', [0.05 0.05 0.9 0.88]);
     % Draw wedges

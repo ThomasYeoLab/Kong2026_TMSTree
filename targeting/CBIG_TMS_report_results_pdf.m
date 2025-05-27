@@ -129,12 +129,17 @@ rh_labels(rh_labels==0)=1;
 
 % 1. plot 1x4 figure showing individual brain networks and show the network size
 
+disp('============ Individual Brain Networks ============')
+
 CBIG_TMS_report_brain_networks_ind_surf(lh_mesh_rt,lh_labels,rh_mesh_rt,rh_labels,lh_ct.table(:,1:3)./255, params.report_dir);
 
 CBIG_TMS_report_piechart(lh_labels, rh_labels, lh_ct.table(2:end,1:3)./255);
 print(gcf, fullfile(params.report_dir, 'NetworkPiechart.png'),'-dpng',['-r', '300']);
 
 % 2. plot MRI slices showing target locations
+
+disp('============ MRI Slices ============')
+
 CBIG_TMS_report_MRI_slice(params, M1_T, target_T);
 
 % 3. plot the target entry points on the brain 
@@ -150,6 +155,7 @@ target_info.scalp_target_entry = scalp_target_entry;
 %target_info.target_centroid_ras_rt = tk_points_set_rt(size(M1_centroid_ras,1)*2+1,:);
 %target_info.scalp_target_entry_rt = tk_points_set_rt(size(M1_centroid_ras,1)*2+size(target_centroid_ras,1)+1,:);
 
+disp('============ Target Entry Points ============')
 CBIG_TMS_report_target_entry(params, lh_mesh_rt, rh_mesh_rt, target_info);
 
 % 4. read in the FC within DLOFC
@@ -196,12 +202,18 @@ print(gcf, fullfile(params.report_dir, 'FCPercentile.png'),'-dpng',['-r', '300']
 
 % 5. show percentile of scalp dist
 params.MSHBM.vol = mask_file.vol.*gm_vol.vol;
+% do a subsample with factor 3
+subsample_mask = zeros(size(params.MSHBM.vol));
+subsample_mask(1:3:end, 1:3:end, 1:3:end) = 1;
+params.MSHBM.vol = params.MSHBM.vol .* subsample_mask;
+
 params.vox2ras = ref_vol.vox2ras;
 params = CBIG_TMS_cal_scalp_distance(params);
 scalp_dist = params.scalp_dist.vol(params.MSHBM.vol==1);
 for i = 1:size(target_centroid_ras, 1)
     dist_percentile(i) = sum(scalp_dist < scalp_dist_target(i)) / length(scalp_dist);
 end
+disp('============ Scalp Distance Percentile ============')
 show_percentile_metric(dist_percentile(1), 'Distance to Scalp (mm)', scalp_dist);
 print(gcf, fullfile(params.report_dir, 'DistancePercentile.png'),'-dpng',['-r', '300']);
 
@@ -287,7 +299,7 @@ function show_percentile_metric(metric_percentile, ylabelname, metric)
     width = 1; height = 4; dpi = 300;
     fig = figure('Units', 'inches', 'Position', [1, 1, width, height], ...
         'PaperUnits', 'inches', 'PaperPosition', [0, 0, width, height], ...
-        'Color', 'w');
+        'Color', 'w','Visible', 'off');
     set(gca, 'Color', 'w');
     set(gca, 'Position', [0.5 0.05 0.9 0.9]);
     hold on;

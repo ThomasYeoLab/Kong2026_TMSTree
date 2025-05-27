@@ -65,14 +65,14 @@ function CBIG_TMS_report_target_entry(params, lh_mesh, rh_mesh, target_info)
     end
 
     % Plot the brain mesh in two different views
-    width = 4;   % in inches
-    height = 4;  % in inches
-    dpi = 300;   % resolution
-    fig = figure('Units', 'inches', 'Position', [1, 1, width, height], ...
-                'PaperUnits', 'inches', 'PaperPosition', [0, 0, width, height], ...
-                'Color', 'w');
-    set(gca, 'Color', 'w');
-    set(gca, 'Position', [0 -0.05 1 1]);
+    %width = 4;   % in inches
+    %height = 4;  % in inches
+    %dpi = 300;   % resolution
+    %fig = figure('Units', 'inches', 'Position', [1, 1, width, height], ...
+    %            'PaperUnits', 'inches', 'PaperPosition', [0, 0, width, height], ...
+    %            'Color', 'w');
+    %set(gca, 'Color', 'w');
+    %set(gca, 'Position', [0 -0.05 1 1]);
     % left hemi lateral view
     %draw_brain_with_angle(lh_faces, lh_vertices, lh_vertex_colors, [-120,20], target_info);
     % Save the figure
@@ -94,7 +94,7 @@ function CBIG_TMS_report_target_entry(params, lh_mesh, rh_mesh, target_info)
     dpi = 300;   % resolution
     fig = figure('Units', 'inches', 'Position', [1, 1, width, height], ...
                 'PaperUnits', 'inches', 'PaperPosition', [0, 0, width, height], ...
-                'Color', 'w');
+                'Color', 'w','Visible', 'off');
     set(gca, 'Color', 'w');
     set(gca, 'Position', [0 -0.05 1 1]);
     
