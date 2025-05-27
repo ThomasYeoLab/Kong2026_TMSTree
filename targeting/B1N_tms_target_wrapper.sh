@@ -261,9 +261,9 @@ echo "#######################################"
 echo "#### Step4. Identify TMS targets"
 echo "#######################################"
 if [ "$reduce_mem" == true ]; then
-    step4_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results_LITE/${subname}_${t}_MSHBM_target_coordinates_report.txt
+    step4_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results_LITE/MSHBM_target_results.mat
 else
-    step4_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results/${subname}_${t}_MSHBM_target_coordinates_report.txt
+    step4_lastoutfile=${TMS_out_dir}/${subname}_${t}/target_results/group_weight/MSHBM_scalp_target_results/MSHBM_target_results.mat
 fi
 if [ "$skip_target" == true ]; then
     if [ -s $step4_lastoutfile ]; then

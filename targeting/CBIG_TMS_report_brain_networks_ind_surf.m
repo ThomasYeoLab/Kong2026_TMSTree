@@ -28,7 +28,7 @@ function CBIG_TMS_report_brain_networks_ind_surf(lh_mesh,lh_labels,rh_mesh, rh_l
     gap = 0.05; 
     fig = figure('Units', 'inches', 'Position', [1, 1, width, height], ...
                 'PaperUnits', 'inches', 'PaperPosition', [0, 0, width, height], ...
-                'Color', 'w');
+                'Color', 'w', 'Visible', 'off');
     set(gca, 'Color', 'w');
     set(gca, 'Position', [0 0 1 1]);
     subplot(2, 2, 1);

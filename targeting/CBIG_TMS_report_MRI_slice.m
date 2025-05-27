@@ -18,7 +18,7 @@ function CBIG_TMS_report_MRI_slice(params, M1_T, target_T)
     gap = 0.05;
     fig_M1 = figure('Units', 'inches', 'Position', [1, 1, width, height], ...
                 'PaperUnits', 'inches', 'PaperPosition', [0, 0, width, height], ...
-                'Color', 'w');
+                'Color', 'w', 'Visible', 'off');
     % set the figure background color to gray
     set(gcf, 'Color', [0.9,0.9,0.9]);
 %    set(gca, 'Color', 'w');
@@ -82,7 +82,7 @@ function CBIG_TMS_report_MRI_slice(params, M1_T, target_T)
     % create a 1xnum_target figure
     fig_target = figure('Units', 'inches', 'Position', [1, 1, width, height], ...
                 'PaperUnits', 'inches', 'PaperPosition', [0, 0, width, height], ...
-                'Color', 'w');
+                'Color', 'w', 'Visible', 'off');
     set(gcf, 'Color', [0.9,0.9,0.9]);
     % create subplots
     for i = 1:3
