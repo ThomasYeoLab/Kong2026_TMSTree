@@ -26,10 +26,37 @@ skip_FC=false
 skip_target=false
 skip_report=false
 reduce_mem=false
+# Default patient information
+patient_info_name="NA"
+patient_info_nric="NA"
+patient_info_gender="NA"
+patient_info_dob="2025-01-01"  # Default date of birth
+institution_name="NA"
+account_number="NA"
 
 # Function to display usage
 usage() {
-    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [--skip-MNI2T1] [--skip-MSHBM] [--skip-FC] [--skip-target] [--skip-report] [--reduce-mem]"
+    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] \
+    [-patient-info-name <patient_name>] [-patient-info-nric <NRIC>] [-patient-info-gender <gender>] \
+    [-patient-info-dob <dob>] [-institution_name <institution_name>] [-account_number <account_number>] \
+    [--skip-MNI2T1] [--skip-MSHBM] [--skip-FC] [--skip-target] [--skip-report] [--reduce-mem]"
+    echo "  -s: subname (required)"
+    echo "  -t: timepoint (default: t0)"
+    echo "  -f: FD threshold (default: 0.2), this should be consistent with preprocessing config file FD"
+    echo "  -d: DVARS threshold (default: 50), this should be consistent with preprocessing config file DVARS"
+    echo "  -g: group name (default: B1N)"
+    echo "  -patient-info-name: patient name (default: NA)"
+    echo "  -patient-info-nric: patient NRIC (default: NA)"
+    echo "  -patient-info-gender: patient gender (default: NA)"
+    echo "  -patient-info-dob: patient date of birth (default: 2025-01-01)"
+    echo "  -institution_name: institution name (default: NA)"
+    echo "  -account_number: account number (default: NA)"
+    echo "  --skip-MNI2T1: skip the step of projecting MNI ROIs to T1 space"
+    echo "  --skip-MSHBM: skip the step of generating personalized parcellations"
+    echo "  --skip-FC: skip the step of generating individual SGC FC map"
+    echo "  --skip-target: skip the step of identifying TMS targets"
+    echo "  --skip-report: skip the step of generating TMS target report"
+    echo "  --reduce-mem: reduce memory usage by performing the analysis in T2 space"
     exit 1
 }
 
@@ -54,6 +81,30 @@ while [[ $# -gt 0 ]]; do
             ;;
         -g)
             groupname="$2"
+            shift 2
+            ;;
+        -patient-info-name)
+            patient_info_name="$2"
+            shift 2
+            ;;
+        -patient-info-nric)
+            patient_info_nric="$2"
+            shift 2
+            ;;
+        -patient_info_gender)
+            patient_info_gender="$2"
+            shift 2
+            ;;
+        -patient_info_dob)
+            patient_info_dob="$2"
+            shift 2
+            ;;
+        -institution_name)
+            institution_name="$2"
+            shift 2
+            ;;
+        -account_number)
+            account_number="$2"
             shift 2
             ;;
         --skip-MNI2T1)
@@ -310,15 +361,15 @@ else
 
     source activate CBIG_py3
     python3 ${B1N_CODE_DIR}/targeting/B1N_report.py \
-    --patient_name "NAME" \
-    --nric "NRIC number" \
-    --gender "Female" \
-    --dob "1992-01-01" \
-    --institution_name "National University Hospital" \
-    --account_number "AC123456789" \
-    --subname $subname \
+    --patient_name "$patient_info_name" \
+    --nric "$patient_info_nric" \
+    --gender "$patient_info_gender" \
+    --dob "$patient_info_dob" \
+    --institution_name "$institution_name" \
+    --account_number "$account_number" \
+    --subname "$subname" \
     --timepoint $t \
-    --groupname $groupname \
+    --groupname "$groupname" \
     --reducemem $reduce_mem_flag
     source deactivate
 
