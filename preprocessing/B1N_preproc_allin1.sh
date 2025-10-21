@@ -20,17 +20,26 @@ subname=""
 t="t0"
 FD="0.2"
 DVARS="50"
+BET_param="0.5"
 groupname="B1N"
 CONFIG_FILE="$B1N_LIB_DIR/lib_data/config/TMR_configFD0.2DVARS50.txt"
+PARAMS_CONFIG_FILE="$B1N_CODE_DIR/config/params_config.sh"
 skip_preproc_T1=false
 skip_preproc_fMRI=false
 skip_func2T1=false
 skip_BETsurf=false
 reduce_mem_flag=""
 
+# Read parameters from params_config.json file if it exists
+if [ -f $PARAMS_CONFIG_FILE ]; then
+    # check if 
+    echo "Reading parameters from params_config.json"
+    source $PARAMS_CONFIG_FILE
+fi
+
 # Function to display usage
 usage() {
-    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>] [--skip-preproc-T1] [--skip-preproc-fMRI] [--skip-func2T1] [--skip-BETsurf] [--reduce-mem]"
+    echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>]  [-p <params config file>] [--skip-preproc-T1] [--skip-preproc-fMRI] [--skip-func2T1] [--skip-BETsurf] [--reduce-mem]"
     exit 1
 }
 
@@ -59,6 +68,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -c)
             CONFIG_FILE="$2"
+            shift 2
+            ;;
+        -p)
+            PARAMS_CONFIG_FILE="$2"
             shift 2
             ;;
         --skip-preproc-T1)
@@ -279,7 +292,7 @@ if [ "$skip_BETsurf" = true ]; then
 else
     # extract the scalp surface
     preproc_bet_cmd=$B1N_CODE_DIR/preprocessing/B1N_preproc_BETsurf.sh
-    preproc_bet_cmd="$preproc_bet_cmd -r $RECON_ALL_DIR -b $BETsurf_DIR"
+    preproc_bet_cmd="$preproc_bet_cmd -r $RECON_ALL_DIR -b $BETsurf_DIR -a $BET_param"
     echo $preproc_bet_cmd
     eval $preproc_bet_cmd
     if [ -f $preproc_bet_lastoutfile ]; then

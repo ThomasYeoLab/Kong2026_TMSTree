@@ -176,7 +176,12 @@ else
     %tmp_sulc = sort(params.sulc.vol(DLPFC_mask.vol==1), 'ascend');
     tmp_sulc = sort(params.scalp_dist.vol(params.MSHBM.vol==1), 'ascend');
     params.sulc_th = tmp_sulc(round(numel(tmp_sulc) * params.sulc_th_set));
-    params.sulc_th(params.sulc_th >= 18) = [];
+    if params.sulc_th(1) >= 18
+        % keep first 3 values
+        params.sulc_th = params.sulc_th(1:3);
+    else
+        params.sulc_th(params.sulc_th >= 18) = [];
+    end
     for i = 1:length(params.sulc_th)
         disp('=============== Loop through sulc threshold ===============')
         sulc_t = params.sulc_th(i);

@@ -10,13 +10,15 @@
 # -r: the directory where the recon-all output is stored
 # -b: the directory where the scalp surface will be stored
 #
-while getopts "r:b:" opt; do
+while getopts "r:b:a:" opt; do
     case $opt in
         r) RECON_ALL_DIR="$OPTARG"
         ;;
         b) BETsurf_DIR="$OPTARG"
         ;;
-        \?) echo "Usage: cmd [-r] [-b]"
+        a) BET_param="$OPTARG"
+        ;;
+        \?) echo "Usage: cmd [-r] [-b] [-a]"
         ;;
     esac
 done
@@ -34,6 +36,8 @@ fi
 
 if [ ! -d $BETsurf_DIR ]; then
     mkdir -p $BETsurf_DIR
+else #remove
+    rm -rf $BETsurf_DIR/*
 fi
 orig_nii=$RECON_ALL_DIR/mri/orig.mgz
 mri_convert $orig_nii ${BETsurf_DIR}/orig.nii.gz
@@ -45,6 +49,6 @@ orig_bet=${BETsurf_DIR}/orig_bet.nii.gz
 outskin_mesh=${BETsurf_DIR}/orig_bet_outskin_mesh.nii.gz
 
 if [ ! -f $outskin_mesh ]; then
-    bet $orig_nii $orig_bet -A
+    bet $orig_nii $orig_bet -A -f $BET_param
 fi
 

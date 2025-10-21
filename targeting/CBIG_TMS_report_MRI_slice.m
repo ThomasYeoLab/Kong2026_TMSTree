@@ -1,6 +1,8 @@
 function CBIG_TMS_report_MRI_slice(params, M1_T, target_T)
 
     orig_nii = MRIread(params.orig_mri_file);
+    boundary = MRIread(params.outskin_mesh_file);
+   
     % load M1 results, read ras coordinates row by row
     for i = 1:size(M1_T, 1)
         M1_centroid_ras(i, :) = [M1_T.x(i), M1_T.y(i), M1_T.z(i)];
@@ -34,7 +36,7 @@ function CBIG_TMS_report_MRI_slice(params, M1_T, target_T)
             x_pos = M1_centroid_mat(i, 1);
             y_pos = M1_centroid_mat(i, 2);
             z_pos = M1_centroid_mat(i, 3);
-            draw_slice(orig_nii, x_pos, y_pos, z_pos);
+            draw_slice(orig_nii, boundary, x_pos, y_pos, z_pos);
             % the first title is red
             % use predefined red color: 
             if i == 1
@@ -94,7 +96,7 @@ function CBIG_TMS_report_MRI_slice(params, M1_T, target_T)
             x_pos = target_centroid_mat(i, 1);
             y_pos = target_centroid_mat(i, 2);
             z_pos = target_centroid_mat(i, 3);
-            draw_slice(orig_nii, x_pos, y_pos, z_pos);
+            draw_slice(orig_nii, boundary, x_pos, y_pos, z_pos);
             % the first title is red
             % use predefined red color: 
             if i == 1
@@ -132,16 +134,27 @@ function CBIG_TMS_report_MRI_slice(params, M1_T, target_T)
 
 end
 
-function draw_slice(orig_nii, x_pos, y_pos, z_pos)
+function draw_slice(orig_nii, boundary, x_pos, y_pos, z_pos)
     slice = squeeze(orig_nii.vol(:,y_pos,:));
+    % Get slice size
+    [x_size, z_size] = size(slice);
     imagesc(slice);
     colormap gray;
     axis image off;
     axis equal;
-    % Get slice size
-    [x_size, z_size] = size(slice);
+    hold on;
+    boundary_slice = squeeze(boundary.vol(:,y_pos,:));
+    % mask the boundary slice
+    boundary_slice(x_pos:end, :) = 0;
+    %boundary_slice(:, 1:z_pos) = 0;
+    h = imagesc(boundary_slice);
+    colormap(gca, gray);
+    set(h, 'AlphaData', 0.5 * (boundary_slice > 0));
+    set(h, 'CData', cat(3, ones(size(boundary_slice))*1, zeros(size(boundary_slice)), zeros(size(boundary_slice))));
+    
     line([1, z_size],[x_pos, x_pos], 'Color', 'g', 'LineWidth', 1);
     line([z_pos, z_pos],[1, x_size], 'Color', 'g', 'LineWidth', 1);
+    hold off;
 end
     
     
