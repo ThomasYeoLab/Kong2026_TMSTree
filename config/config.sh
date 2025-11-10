@@ -39,7 +39,7 @@ export B1N_CODE_DIR=/home/rkong/storage/ruby/data/B1N_scripts/2024_B1N_scripts
 # B1N_LIB_DIR: the directory where the lib_data, CBIG_repo is stored
 export B1N_LIB_DIR=/mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects
 # B1N_OUT_DIR: the directory where the output files are stored
-export B1N_OUT_DIR=/mnt/nas/CSC7/Yeolab/Data/TMS/2024_B1N
+export B1N_OUT_DIR=/mnt/nas/CSC22/Yeolab/Data/CBIG_TMS_Projects/2024_B1N
 
 
 # DO NOT CHANGE: define scheduler location
