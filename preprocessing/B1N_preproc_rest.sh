@@ -19,7 +19,7 @@
 # -c: the configuration file for the preprocessing
 # -f: the directory where the fmrinii files will be stored
 #
-while getopts "n:r:p:q;c:f:" opt; do
+while getopts "n:r:p:q:c:f:" opt; do
     case $opt in
         n) NIFTI_DIR="$OPTARG"
         ;;
@@ -76,13 +76,16 @@ done
 
 # create a quick QC config file which is the same as the preprocessing config file but keep only the necessary steps for quick QC
 # preserve steps before (and include) CBIG_preproc_fslmcflirt_outliers
+if [ ! -d $QUICKQC_DIR ]; then
+    mkdir -p $QUICKQC_DIR
+fi
 QC_CONFIG_FILE=${QUICKQC_DIR}/quickQC_config_${subname}.txt
 if [ -f $QC_CONFIG_FILE ]; then
     rm $QC_CONFIG_FILE
 fi
 awk '/CBIG_preproc_fslmcflirt_outliers/ {print; exit} {print}' $CONFIG_FILE > $QC_CONFIG_FILE
 
-read FD_th DV_th < <(awk '/CBIG_preproc_fslmcflirt_outliers/ {
+FD_DV=$(awk '/CBIG_preproc_fslmcflirt_outliers/ {
   for (i=1; i<=NF; i++) {
     if ($i=="-FD_th") fd=$(i+1);
     if ($i=="-DV_th") dv=$(i+1);
@@ -91,15 +94,23 @@ read FD_th DV_th < <(awk '/CBIG_preproc_fslmcflirt_outliers/ {
   exit
 }' $CONFIG_FILE)
 
+FD_th=$(echo $FD_DV | awk '{print $1}')
+DV_th=$(echo $FD_DV | awk '{print $2}')
+
 # QuickQC resting state data
-preproc_cmd=$CBIG_CODE_DIR/stable_projects/preprocessing/CBIG_fMRI_Preproc2016/CBIG_preproc_fMRI_preprocess.csh
-csh $preproc_cmd -s ${subname} -output_d $(dirname $QUICKQC_DIR) -anat_s ${subname} -anat_d ${ANAT_DIR} -fmrinii $FMRINII_DIR/fmrinii_${subname}.txt -config ${QC_CONFIG_FILE} \
--matlab_runtime_util $CBIG_MATLAB_RUNTIME_UTIL
+echo "-----------------------------------------"
+echo "Running QuickQC preprocessing for subject ${subname}"
+#preproc_cmd=$CBIG_CODE_DIR/stable_projects/preprocessing/CBIG_fMRI_Preproc2016/CBIG_preproc_fMRI_preprocess.csh
+#csh $preproc_cmd -s ${subname} -output_d $(dirname $QUICKQC_DIR) -anat_s ${subname} -anat_d ${ANAT_DIR} -fmrinii $FMRINII_DIR/fmrinii_${subname}.txt -config ${QC_CONFIG_FILE} \
+#-matlab_runtime_util $CBIG_MATLAB_RUNTIME_UTIL
 
 # check the Bold numbers
 bold_file="$QUICKQC_DIR/logs/${subname}.bold"
 # if bold_file is empty, loose the FD DVARS thresholding
 if [ ! -s $bold_file ]; then
+    if [ ! -d ${QUICKQC_DIR}/qc_lv2 ]; then
+        mkdir -p ${QUICKQC_DIR}/qc_lv2
+    fi
     echo "No bold file left after QuickQC preprocessing. Resetting FD and DVARS thresholds to loose the thresholding."
     # check if the original thresholds are already very loose, if so, make them even looser
     if (( $(echo "$FD_th >= 0.5" | bc -l) )); then
@@ -114,48 +125,59 @@ if [ ! -s $bold_file ]; then
     fi
     echo "New FD threshold: $FD_th"
     echo "New DVARS threshold: $DV_th"
-fi
-while read -r line; do
-    bldrun=$(echo $line | awk '{print $1}')
-    DVARS_file=${QUICKQC_DIR}/bold/mc/${subname}_bld${bldrun}_*_motion_outliers_DVARS
-    FD_file=${QUICKQC_DIR}/bold/mc/${subname}_bld${bldrun}_*_motion_outliers_FD
-    discard_seg=5
-    lv2_output=${QUICKQC_DIR}/qc/${subname}_bld${bldrun}_FDRMS${FD_th}_DVARS${DV_th}_motion_outliers_level2
-    # obtain DVARS and FD files
-    dvars_file=$(ls $DVARS_file)
-    fd_file=$(ls $FD_file)
-    matlab_args_motion_outliers="'$dvars_file' '$fd_file' '$FD_th' '$DV_th' '$discard_seg' '$lv2_output'"
-    lv2_cmd=$CBIG_MATLAB_RUNTIME_UTIL/CBIG_preproc_motion_outliers $matlab_args_motion_outliers
-    echo "Running motion outliers level 2 for bold run $bldrun"
-    echo $lv2_cmd
-    eval $lv2_cmd
-done < $FMRINII_DIR/fmrinii_${subname}.txt
 
-# check level 2 motion outliers is more than 50% of the total volumes, if so, print a warning
-# lv2_output is a binary file, 1 indicates the volume is kept, 0 indicates the volume is discarded
-# compute the percentage of volumes kept
-num_runs_kept=0
-while read -r line; do
-    bldrun=$(echo $line | awk '{print $1}')
-    lv2_output=${QUICKQC_DIR}/qc/${subname}_bld${bldrun}_FDRMS${FD_th}_DVARS${DV_th}_motion_outliers_level2
-    total_vols=$(wc -l < $lv2_output)
-    kept_vols=$(grep -c "1" $lv2_output)
-    perc_kept=$(echo "scale=2; $kept_vols / $total_vols * 100" | bc)
-    # <=50
-    if (( $(echo "$perc_kept <= 50" | bc -l) )); then
-        echo "Warning: More than 50% of volumes are discarded for bold run $bldrun ($perc_kept% kept)"
-    else
-        num_runs_kept=$((num_runs_kept + 1))
+    cd $QUICKQC_DIR/bold;
+    for bldrun in 0*; do
+        #bldrun=$(echo $line | awk '{print $1}')
+        DVARS_file="${QUICKQC_DIR}/bold/mc/${subname}_bld${bldrun}_*_motion_outliers_DVARS"
+        FD_file="${QUICKQC_DIR}/bold/mc/${subname}_bld${bldrun}_*_motion_outliers_FDRMS"
+        discard_seg=5
+        lv2_output=${QUICKQC_DIR}/qc_lv2/${subname}_bld${bldrun}
+        # obtain DVARS and FD files
+        echo "DVARS file pattern: $DVARS_file"
+        echo "FD file pattern: $FD_file"
+        dvars_file=$(ls $DVARS_file)
+        fd_file=$(ls $FD_file)
+        echo "Using DVARS file: $dvars_file"
+        echo "Using FD file: $fd_file"
+        echo "=====> Running motion outliers level 2 for bold run $bldrun"
+        lv2_cmd="$CBIG_MATLAB_RUNTIME_UTIL/CBIG_preproc_motion_outliers $dvars_file $fd_file $FD_th $DV_th $discard_seg $lv2_output"
+        echo $lv2_cmd
+        eval $lv2_cmd
+    done
+
+    # check level 2 motion outliers is more than 50% of the total volumes, if so, print a warning
+    # lv2_output is a binary file, 1 indicates the volume is kept, 0 indicates the volume is discarded
+    # compute the percentage of volumes kept
+    num_runs_kept=0
+    cd $QUICKQC_DIR/bold;
+    for bldrun in 0*; do
+        #bldrun=$(echo $line | awk '{print $1}')
+        lv2_output=${QUICKQC_DIR}/qc_lv2/${subname}_bld${bldrun}_FDRMS${FD_th}_DVARS${DV_th}_motion_outliers.txt
+        total_vols=$(wc -l < $lv2_output)
+        kept_vols=$(grep -c "1" $lv2_output)
+        perc_kept=$(echo "scale=2; $kept_vols / $total_vols * 100" | bc)
+        # <=50
+        if (( $(echo "$perc_kept <= 50" | bc -l) )); then
+            echo "Warning: More than 50% of volumes are discarded for bold run $bldrun ($perc_kept% kept)"
+        else
+            echo "Current bold run $bldrun has $perc_kept% volumes kept after QuickQC preprocessing."
+            num_runs_kept=$((num_runs_kept + 1))
+        fi
+    done
+
+    if [ $num_runs_kept -eq 0 ]; then
+        echo "!!!!!!!!!!!!!!!!!! Warning !!!!!!!!!!!!!!!!!!"
+        echo "Warning: No bold runs have more than 50% of volumes kept after QuickQC preprocessing. Set threshold to be maximum."
+        echo "NO motion censoring to preserve data. If possible, consider rescanning the subject."
+        FD_th=10
+        DV_th=200
     fi
-done < $FMRINII_DIR/fmrinii_${subname}.txt
-
-if [ $num_runs_kept -eq 0 ]; then
-    echo "!!!!!!!!!!!!!!!!!! Warning !!!!!!!!!!!!!!!!!!"
-    echo "Warning: No bold runs have more than 50% of volumes kept after QuickQC preprocessing. Set threshold to be maximum."
-    echo "NO motion censoring to preserve data. If possible, consider rescanning the subject."
-    FD_th=10
-    DV_th=200
+else
+    echo "QuickQC preprocessing successful for subject ${subname}, no need to adjust FD and DVARS thresholds."
 fi
+
+echo "-----------------------------------------"
 
 # update the original config file with new FD and DVARS thresholds
 UPDATED_CONFIG_FILE=${PREPROC_REST_DIR}/config_${subname}.txt

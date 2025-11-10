@@ -9,6 +9,7 @@ from reportlab.lib import colors
 import os
 import glob
 import argparse
+from functools import partial
 
 
 ###########################################
@@ -45,7 +46,8 @@ def load_image(image_path, doc, max_width=None):
         img.drawHeight *= scale
     return img
 
-def draw_header(canvas, doc):
+def draw_header(canvas, doc, license_number):
+    #license_number="SR-R-xxxxx"
     # Margins
     margin_x = 0.5 * inch
     margin_y = A4[1] - 0.5 * inch  # A4[1] is the page height
@@ -100,8 +102,16 @@ def draw_header(canvas, doc):
 
     # Draw footer with page number
     canvas.setFont("Helvetica", 10)
-    footer_lefttext = "This report is intended for medical reference only."
-    footer_righttext = "License No.: 123456789"
+    # License number has format like SG-R-XXXX
+    # check if the 2nd character is R or not, if it's R it's for research purpose
+
+    parts = license_number.split('-')
+    if len(parts) > 1 and parts[1].upper() == 'R':
+        footer_lefttext = "This report is intended for research purposes only."
+    else:
+        footer_lefttext = "This report is intended for medical reference only."
+    # license number
+    footer_righttext = f"License Number: {license_number}" 
     canvas.setFillGray(0.5)
     footer_y = 0.2 * inch
     canvas.drawString(margin_x, footer_y, footer_lefttext)
@@ -566,7 +576,9 @@ def build_B1N_report(patient_info, analysis_info):
     # content.append(PageBreak())
 
     # Build the PDF WITH header every page
-    doc.build(content, onFirstPage=draw_header, onLaterPages=draw_header)
+    license_number = patient_info.get("License Number", "SR-R-XXXXX")
+    header_callable = partial(draw_header, license_number=license_number)
+    doc.build(content, onFirstPage=header_callable, onLaterPages=header_callable)
 
     print("Report generated successfully at:", os.path.join(REPORT_DIR, "brain_report.pdf"))
 
@@ -580,6 +592,7 @@ if __name__ == "__main__":
     parser.add_argument("--dob", required=True)  # date of birth
     parser.add_argument("--institution_name", required=True)
     parser.add_argument("--account_number", required=True)
+    parser.add_argument("--license_number", required=True)
     
     # Analysis info args
     parser.add_argument("--subname", required=True)
@@ -597,6 +610,7 @@ if __name__ == "__main__":
         "Report Date": datetime.today().strftime("%Y-%m-%d-%H:%M:%S"),
         "Institution Name": args.institution_name,
         "Account Number": args.account_number,
+        "License Number": args.license_number,
     }
     
     analysis_info = {
