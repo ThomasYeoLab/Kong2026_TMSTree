@@ -132,6 +132,8 @@ NIFTI_DIR=${B1N_OUT_DIR}/${groupname}/Raw/NIFTI/${subname}/${subname}_${t}
 RECON_ALL_DIR=${B1N_OUT_DIR}/${groupname}/Preproc/RECON_ALL/${subname}/${subname}_${t}
 # PREPROC_REST_DIR: the directory where the preprocessed resting state data is stored
 PREPROC_REST_DIR=${B1N_OUT_DIR}/${groupname}/Preproc/PREPROC_REST/${subname}/${subname}_${t}
+# QUICKQC_DIR: the directory where the quickqc output is stored
+QUICKQC_DIR=${B1N_OUT_DIR}/${groupname}/Preproc/QUICKQC/${subname}/${subname}_${t}
 # FMRINII_DIR: the directory where the fmrinii scripts are stored. This is for the resting state preprocessing
 FMRINII_DIR=${B1N_OUT_DIR}/${groupname}/Preproc/PREPROC_REST/scripts/fmrinii
 # MASK_DIR: the directory where the gray matter masks and loose masks are stored 
@@ -213,13 +215,27 @@ else
     # run resting state preprocessing
     echo "Running resting state preprocessing ..."
     preproc_rest_cmd=$B1N_CODE_DIR/preprocessing/B1N_preproc_rest.sh
-    preproc_rest_cmd="$preproc_rest_cmd -n $NIFTI_DIR -r $RECON_ALL_DIR -p $PREPROC_REST_DIR -c $CONFIG_FILE -f $FMRINII_DIR"
+    preproc_rest_cmd="$preproc_rest_cmd -n $NIFTI_DIR -r $RECON_ALL_DIR -p $PREPROC_REST_DIR -q $QUICKQC_DIR -c $CONFIG_FILE -f $FMRINII_DIR"
     echo $preproc_rest_cmd
     eval $preproc_rest_cmd
 
     if [ -f $preproc_rest_lastoutfile ]; then
         echo "The process finished without error. Proceeding..."
-        # Add your proceed logic here
+        # Obtain FD and DVARS thresholds from files
+        FD_file=${PREPROC_REST_DIR}/FD_threshold.txt
+        DVARS_file=${PREPROC_REST_DIR}/DVARS_threshold.txt
+        if [ -f $FD_file ]; then
+            FD=$(cat $FD_file)
+            echo "FD threshold set to $FD from file."
+        else
+            echo "FD threshold file not found. Using default FD: $FD"
+        fi
+        if [ -f $DVARS_file ]; then
+            DVARS=$(cat $DVARS_file)
+            echo "DVARS threshold set to $DVARS from file."
+        else
+            echo "DVARS threshold file not found. Using default DVARS: $DVARS"
+        fi
     else
         echo "Last output file: $preproc_rest_lastoutfile"
         echo "Error: The last output file does not exist. The process may not have finished successfully."

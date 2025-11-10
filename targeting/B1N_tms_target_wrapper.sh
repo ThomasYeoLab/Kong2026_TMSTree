@@ -192,6 +192,23 @@ else
     exit 1
 fi
 
+
+FD_file=${PREPROC_REST_DIR}/FD_threshold.txt
+DVARS_file=${PREPROC_REST_DIR}/DVARS_threshold.txt
+if [ -f $FD_file ]; then
+    FD=$(cat $FD_file)
+    echo "FD threshold set to $FD from file."
+else
+    echo "FD threshold file not found. Using default FD: $FD"
+fi
+if [ -f $DVARS_file ]; then
+    DVARS=$(cat $DVARS_file)
+    echo "DVARS threshold set to $DVARS from file."
+else
+    echo "DVARS threshold file not found. Using default DVARS: $DVARS"
+fi
+
+
 ### Step1. Project MNI ROIs and group SGC FC to T1 space
 echo "#######################################"
 echo "#### Step1. MNI => T1 space"
