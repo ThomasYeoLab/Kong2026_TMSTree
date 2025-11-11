@@ -84,6 +84,10 @@ if [ -f $QC_CONFIG_FILE ]; then
     rm $QC_CONFIG_FILE
 fi
 awk '/CBIG_preproc_fslmcflirt_outliers/ {print; exit} {print}' $CONFIG_FILE > $QC_CONFIG_FILE
+# if CONFIG_FILE has "CBIG_preproc_multiecho_denoise", append that line to QC_CONFIG_FILE
+if grep -q "CBIG_preproc_multiecho_denoise" $CONFIG_FILE; then
+    awk '/CBIG_preproc_multiecho_denoise/ {print; exit}' $CONFIG_FILE >> $QC_CONFIG_FILE
+fi
 
 FD_DV=$(awk '/CBIG_preproc_fslmcflirt_outliers/ {
   for (i=1; i<=NF; i++) {
@@ -100,14 +104,21 @@ DV_th=$(echo $FD_DV | awk '{print $2}')
 # QuickQC resting state data
 echo "-----------------------------------------"
 echo "Running QuickQC preprocessing for subject ${subname}"
-#preproc_cmd=$CBIG_CODE_DIR/stable_projects/preprocessing/CBIG_fMRI_Preproc2016/CBIG_preproc_fMRI_preprocess.csh
-#csh $preproc_cmd -s ${subname} -output_d $(dirname $QUICKQC_DIR) -anat_s ${subname} -anat_d ${ANAT_DIR} -fmrinii $FMRINII_DIR/fmrinii_${subname}.txt -config ${QC_CONFIG_FILE} \
-#-matlab_runtime_util $CBIG_MATLAB_RUNTIME_UTIL
+source activate CBIG_py3
+preproc_cmd=$CBIG_CODE_DIR/stable_projects/preprocessing/CBIG_fMRI_Preproc2016/CBIG_preproc_fMRI_preprocess.csh
+quickqc_cmd="csh $preproc_cmd -s ${subname} -output_d $(dirname $QUICKQC_DIR) -anat_s ${subname} -anat_d ${ANAT_DIR} -fmrinii $FMRINII_DIR/fmrinii_${subname}.txt -config ${QC_CONFIG_FILE} \
+-matlab_runtime_util $CBIG_MATLAB_RUNTIME_UTIL"
+echo $quickqc_cmd
+eval $quickqc_cmd
+source deactivate
+echo "QuickQC preprocessing completed for subject ${subname}"
 
 # check the Bold numbers
 bold_file="$QUICKQC_DIR/logs/${subname}.bold"
 # if bold_file is empty, loose the FD DVARS thresholding
-if [ ! -s $bold_file ]; then
+if [ -z "$(grep -v '^[[:space:]]*$' "$bold_file")" ]; then
+    echo "==> No bold file found in QuickQC preprocessing log for subject ${subname}."
+    echo "==> Loosening FD and DVARS thresholds to preserve data."
     if [ ! -d ${QUICKQC_DIR}/qc_lv2 ]; then
         mkdir -p ${QUICKQC_DIR}/qc_lv2
     fi
@@ -174,7 +185,7 @@ if [ ! -s $bold_file ]; then
         DV_th=200
     fi
 else
-    echo "QuickQC preprocessing successful for subject ${subname}, no need to adjust FD and DVARS thresholds."
+    echo "==> QuickQC preprocessing successful for subject ${subname}, no need to adjust FD and DVARS thresholds."
 fi
 
 echo "-----------------------------------------"

@@ -30,13 +30,6 @@ skip_func2T1=false
 skip_BETsurf=false
 reduce_mem_flag=""
 
-# Read parameters from params_config.json file if it exists
-if [ -f $PARAMS_CONFIG_FILE ]; then
-    # check if 
-    echo "Reading parameters from params_config.json"
-    source $PARAMS_CONFIG_FILE
-fi
-
 # Function to display usage
 usage() {
     echo "Usage: $0 -s <subname> [-t <timepoint>] [-f <FD>] [-d <DVARS>] [-g <groupname>] [-c <config file>]  [-p <params config file>] [--skip-preproc-T1] [--skip-preproc-fMRI] [--skip-func2T1] [--skip-BETsurf] [--reduce-mem]"
@@ -123,6 +116,12 @@ echo "Reduce Memory Flag: $reduce_mem_flag"
 
 source $B1N_CODE_DIR/config/config.sh
 
+# Read parameters from params_config.json file if it exists
+if [ -f $PARAMS_CONFIG_FILE ]; then
+    # check if 
+    echo "Reading parameters from params_config.json"
+    source $PARAMS_CONFIG_FILE
+fi
 
 ### Prepare the paths
 
