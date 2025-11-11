@@ -184,6 +184,11 @@ if [ -z "$(grep -v '^[[:space:]]*$' "$bold_file")" ]; then
         FD_th=10
         DV_th=200
     fi
+    # check if bold folder exist or not if so, remove the quickQC bold folder to save space
+    if [ -d $QUICKQC_DIR/bold ]; then
+        rm -rf $QUICKQC_DIR/bold
+    fi
+    
 else
     echo "==> QuickQC preprocessing successful for subject ${subname}, no need to adjust FD and DVARS thresholds."
 fi
