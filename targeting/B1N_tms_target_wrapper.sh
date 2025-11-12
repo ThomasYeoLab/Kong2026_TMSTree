@@ -33,6 +33,7 @@ patient_info_gender="NA"
 patient_info_dob="2025-01-01"  # Default date of birth
 institution_name="NA"
 account_number="NA"
+license_number="SG-R-XXXX"
 
 # Function to display usage
 usage() {
@@ -51,6 +52,7 @@ usage() {
     echo "  -patient-info-dob: patient date of birth (default: 2025-01-01)"
     echo "  -institution_name: institution name (default: NA)"
     echo "  -account_number: account number (default: NA)"
+    echo "  -license_number: license number (default: SG-R-XXXX)"
     echo "  --skip-MNI2T1: skip the step of projecting MNI ROIs to T1 space"
     echo "  --skip-MSHBM: skip the step of generating personalized parcellations"
     echo "  --skip-FC: skip the step of generating individual SGC FC map"
@@ -105,6 +107,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -account_number)
             account_number="$2"
+            shift 2
+            ;;
+        -license_number)
+            license_number="$2"
             shift 2
             ;;
         --skip-MNI2T1)
