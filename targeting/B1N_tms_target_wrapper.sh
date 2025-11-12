@@ -390,6 +390,7 @@ else
     --dob "$patient_info_dob" \
     --institution_name "$institution_name" \
     --account_number "$account_number" \
+    --license_number "$license_number" \
     --subname "$subname" \
     --timepoint $t \
     --groupname "$groupname" \
