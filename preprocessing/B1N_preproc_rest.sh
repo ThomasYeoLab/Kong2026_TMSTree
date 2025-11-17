@@ -195,6 +195,11 @@ fi
 
 echo "-----------------------------------------"
 
+# check if PREPROC_REST_DIR exists, if not, create it
+if [ ! -d $PREPROC_REST_DIR ]; then
+    mkdir -p $PREPROC_REST_DIR
+fi
+
 # update the original config file with new FD and DVARS thresholds
 UPDATED_CONFIG_FILE=${PREPROC_REST_DIR}/config_${subname}.txt
 if [ -f $UPDATED_CONFIG_FILE ]; then
