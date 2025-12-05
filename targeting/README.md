@@ -1,6 +1,6 @@
 # B1N targeting scripts
 
-This directory contains scripts for targeting the B1N participants. The directory contains scripts with two sets of prefixes: `B1N_tms_` and `CBIG_TMS_`. The `B1N_tms_` scripts are specific to the B1N dataset, while the `CBIG_TMS_` scripts are general and can be used for any dataset. `B1N_tms_` scripts are wrappers for the `CBIG_TMS_` scripts. `B1N_tms_target_wrapper.m` is the main wrapper script for the targeting pipeline. It takes the subject ID and a timepoint as arguments and runs the targeting pipeline for that subject on that timepoint. `submit_B1N_tms_target_wrapper.sh` is a wrapper to submit the `B1N_tms_target_wrapper.m` script to the cluster. It takes the subject ID and a timepoint as arguments and submits the `B1N_tms_target_wrapper.m` script to the cluster for that subject on that timepoint.
+This directory contains scripts for targeting the B1N participants. The directory contains scripts with two sets of prefixes: `B1N_tms_` and `CBIG_TMS_`. The `B1N_tms_` scripts are specific to the B1N dataset, while the `CBIG_TMS_` scripts are general and can be used for any dataset. `B1N_tms_` scripts are wrappers for the `CBIG_TMS_` scripts. `B1N_tms_target_wrapper.m` is the main wrapper script for the targeting pipeline. It takes the subject ID and a timepoint as arguments and runs the targeting pipeline for that subject on that timepoint. `submit_B1N_tms_target_wrapper.sh` is a wrapper to submit the `B1N_tms_target_wrapper.sh` script to the cluster. It takes the subject ID and a timepoint as arguments and submits the `B1N_tms_target_wrapper.sh` script to the cluster for that subject on that timepoint.
 
 ## CBIG TMS targeting pipeline
 
@@ -35,7 +35,7 @@ This directory contains scripts for targeting the B1N participants. The director
 ## B1N TMS targeting pipeline
 
 ### Main wrapper
-+ B1N_tms_target_wrapper.m
++ B1N_tms_target_wrapper.sh
     + This script is the main wrapper for the targeting pipeline. It takes the subject ID and a timepoint as arguments and runs the targeting pipeline for that subject on that timepoint.
 + submit_B1N_tms_target_wrapper.sh
     + This script is a wrapper to submit the B1N_tms_target_wrapper.m script to the cluster. It takes the subject ID and a timepoint as arguments and submits the B1N_tms_target_wrapper.m script to the cluster for that subject on that timepoint.
@@ -47,4 +47,3 @@ The main wrapper will call the following scripts in order:
 + B1N_tms_generate_FC.m
 + B1N_tms_FC_target.m
 
-The entire process will take 1 hour to run on the cluster with 85GB of memory with 4 cpus. 
