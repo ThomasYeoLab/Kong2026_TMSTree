@@ -1,51 +1,78 @@
 RESEARCH AND DEVELOPMENT SOURCE CODE LICENSE
 Version 1.0
 
-Copyright (c) [YEAR] National University of Singapore.
+Copyright (c) 2025 National University of Singapore.
 This sublicense is granted by B1NEURO PTE. LTD. ("Licensor").
 
-READ CAREFULLY: This is a highly restrictive license. Accessing, downloading, or using the Software constitutes acceptance of these terms. This license is strictly limited to Research and Development use only.
+READ CAREFULLY: THIS IS A HIGHLY RESTRICTIVE LICENSE.
+ACCESSING, DOWNLOADING, OR USING THE SOFTWARE CONSTITUTES ACCEPTANCE
+OF THESE TERMS. THIS LICENSE IS STRICTLY LIMITED TO RESEARCH AND
+DEVELOPMENT USE ONLY.
 
 DEFINITIONS
 
-A. Software: The source code and associated documentation files provided in this repository.
-B. Licensor: B1NEURO PTE. LTD., which holds the exclusive license and right to grant this sublicense.
-C. R&D Use: The use of the Software solely for internal, non-commercial research, testing, evaluation, academic study, and experimentation. R&D Use explicitly excludes any use in a production environment, in connection with any commercial product or service, or for any revenue-generating activity.
+A. Software: The source code and associated documentation files provided in
+this repository.
+B. Licensor: B1NEURO PTE. LTD., which holds the exclusive license and
+right to grant this sublicense.
+C. R&D Use: The use of the Software solely for internal, non-commercial
+research, testing, evaluation, academic study, and experimentation.
+R&D Use explicitly excludes any use in a production environment, in
+connection with any commercial product or service, or for any revenue-
+generating activity.
 
 GRANT OF LIMITED LICENSE
 
-Subject to the terms and conditions of this License, the Licensor grants you a personal, non-exclusive, non-transferable, and revocable license to:
+Subject to the terms and conditions of this License, the Licensor grants
+you a personal, non-exclusive, non-transferable, and revocable license to:
 A. Download the Software.
 B. Use and execute the Software solely for R&D Use as defined in Section 1.C.
 C. Modify the Software solely for R&D Use.
 
 OBLIGATIONS AND DUTIES
 
-When using the Software for R&D Use, you must ensure that all copies retain the original copyright notices and this entire License text.
+When using the Software for R&D Use, you must ensure that all copies retain
+the original copyright notices and this entire License text.
 
 PROHIBITED USES (STRICT LIMITATIONS)
 
 You are expressly prohibited from engaging in the following activities:
 
-A. Commercial Use: Using the Software for any commercial purpose, including, but not limited to:
+A. Commercial Use: Using the Software for any commercial purpose,
+including, but not limited to:
 i. Providing or supporting a service to third parties.
 ii. Integrating the Software into a product that is sold, leased, or licensed.
 iii. Any use intended for direct or indirect monetary compensation or financial gain.
 
-B. Redistribution: Reproducing, distributing, publishing, displaying, or sharing the Software, or any derivative works thereof, in either source or binary form, to any third party. This prohibition applies to public and private distribution channels, including external repositories or networks.
+B. Redistribution: Reproducing, distributing, publishing, displaying, or sharing
+the Software, or any derivative works thereof, in either source or binary
+form, to any third party. This prohibition applies to public and private
+distribution channels, including external repositories or networks.
 
-C. Production Use: Deploying the Software in any operational or production environment, even if internal to your organization.
+C. Production Use: Deploying the Software in any operational or production
+environment, even if internal to your organization.
 
 COMMERCIAL LICENSING INQUIRIES
 
-Any intended use of the Software that falls outside the scope of R&D Use, including any commercial activity or distribution, requires a separate, formal written agreement with the Licensor.
+Any intended use of the Software that falls outside the scope of R&D Use,
+including any commercial activity or distribution, requires a separate, formal
+written agreement with the Licensor.
 
 To inquire about commercial licensing options, please contact: leonooi@b1neuro.com.
 
 TERM AND TERMINATION
 
-This License is effective until terminated. Your rights under this License will terminate automatically without notice from the Licensor if you breach any term, particularly those outlined in Section 4 (Prohibited Uses). Upon termination, you must immediately cease all use of the Software and destroy all copies, including all source code and documentation.
+This License is effective until terminated. Your rights under this License
+will terminate automatically without notice from the Licensor if you breach
+any term, particularly those outlined in Section 4 (Prohibited Uses). Upon
+termination, you must immediately cease all use of the Software and destroy
+all copies, including all source code and documentation.
 
 DISCLAIMER OF WARRANTY
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
