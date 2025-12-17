@@ -10,6 +10,7 @@
 # -r: the directory where the recon-all output is stored
 # -b: the directory where the scalp surface will be stored
 #
+BET_param=0.5
 while getopts "r:b:a:" opt; do
     case $opt in
         r) RECON_ALL_DIR="$OPTARG"
