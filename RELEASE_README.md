@@ -14,11 +14,10 @@ Please contact Ruby Kong (roo.cone@gmail.com) to grant you access to this repo.
 
 You should fork the main branch of the TMS_scripts_private repo to a new repo under YeoPrivateLab. You can name the new repo as `<Lastname><year>_<prefix>_private`, for example, `Kong2026_TMSTree_private`. I will use this example in the following instructions.
 
-+ Click the "Fork" button on the top right corner of the TMS_scripts_private repo page. And click "Create a new fork":
-<img width="1085" height="192" alt="Image" src="https://github.com/user-attachments/assets/6706c96b-3d59-439a-b458-90396c7f420a" />
++ Click the "Fork" button on the top right corner of the TMS_scripts_private repo page. And click "Create a new fork".
 
-+ Choose **Owner** as `YeoPrivateLab`, **Repository name** as `<Lastname><year>_<prefix>_private`. Insert enough **Description** for the new repo, e.g., "Private repo for <Lastname><year> TMS scripts". Then click "Create fork". Make sure you tick `Copy the main branch only`:
-<img width="731" height="554" alt="Image" src="https://github.com/user-attachments/assets/f9ea891b-ed50-4073-b796-6fe1114514bd" />
+
++ Choose **Owner** as `YeoPrivateLab`, **Repository name** as `<Lastname><year>_<prefix>_private`. Insert enough **Description** for the new repo, e.g., "Private repo for <Lastname><year> TMS scripts". Then click "Create fork". Make sure you tick `Copy the main branch only`.
 
 After the forking is done, you will be redirected to the new repo page:
 https://github.com/YeoPrivateLab/Kong2026_TMSTree_private
