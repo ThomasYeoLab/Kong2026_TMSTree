@@ -124,19 +124,26 @@ rm CBIG_TMS_M1_target_scalp.m
 
 If you have your own version of `CBIG_TMS_MSHBM_target_scalp.m` or `CBIG_TMS_M1_target_scalp.m`, please make sure you compile and remove the original `.m` files accordingly.
 
+You also need to delete any other internal usage files, such as the `RELEASE_README.md`.
+
+```
+rm RELEASE_README.md
+```
+
 run `git status` to make sure only the compiled file `B1N_tms_FC_target` is present. And the internal functions are removed. For example, the output of `git status` should look like this:
 ```
 On branch develop
 Changes not staged for commit:
   (use "git add/rm <file>..." to update what will be committed)
   (use "git restore <file>..." to discard changes in working directory)
-	deleted:    CBIG_TMS_M1_target_scalp.m
-	deleted:    CBIG_TMS_MSHBM_target_scalp.m
+	deleted:    targeting/CBIG_TMS_M1_target_scalp.m
+	deleted:    targeting/CBIG_TMS_MSHBM_target_scalp.m
+	deleted:    RELEASE_README.md
 
 Untracked files:
   (use "git add <file>..." to include in what will be committed)
-	CBIG_TMS_M1_target_scalp.p
-	CBIG_TMS_MSHBM_target_scalp.p
+	targeting/CBIG_TMS_M1_target_scalp.p
+	targeting/CBIG_TMS_MSHBM_target_scalp.p
 
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
