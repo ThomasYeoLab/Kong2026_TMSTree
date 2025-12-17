@@ -39,8 +39,12 @@ else
         params.rh_fMRI_list{bld} = fullfile(PREPROC_REST_DIR, 'surf', params.rh_fMRI_list{bld}.name);
         
     end
-%     CBIG_TMS_MSHBM_parcellation_workflow(params);
+    CBIG_TMS_MSHBM_parcellation_workflow(params);
 
-    params.project_dir = gMSHBM_out_dir;
-    CBIG_TMS_gMSHBM_parcellation_workflow(params);
+    % check if gMSHBM_out_dir is empty
+    if ~isempty(gMSHBM_out_dir)
+        params.project_dir = gMSHBM_out_dir;
+        CBIG_TMS_gMSHBM_parcellation_workflow(params);
+    end
+       
 end
