@@ -1,3 +1,0 @@
-targeting/B1N_tms_FC_target filter=lfs diff=lfs merge=lfs -text
-targeting/B1N_tms_generate_FC filter=lfs diff=lfs merge=lfs -text
-targeting/B1N_tms_parcellation filter=lfs diff=lfs merge=lfs -text
