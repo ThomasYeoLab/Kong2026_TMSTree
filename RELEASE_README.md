@@ -65,6 +65,16 @@ git checkout -b develop
 
 ## Making changes and updating forked repo
 
++ Please update the README files accordingly to reflect the changes made for the release version. The current README files are for private and internal use only. You need to modify the README files to make them suitable for public release. Especially the main README file under the root directory. The first section in the current README file explains why we need to compile certain internal functions before releasing the code. You should exclude that.
+
++ Make sure you have the following LICENSE section in the main README file under the root directory:
+
+```
+## LICENSE:
+All code in this repository is governed by the RESEARCH AND DEVELOPMENT SOURCE CODE LICENSE: usage is restricted to research purposes, and redistribution or commercial use is prohibited. For more details, please refer to the LICENSE file in the root directory.
+
+```
+
 + After making changes, you can commit and push the changes to your forked repo:
 
 ```
@@ -90,7 +100,7 @@ git rebase main
 ```
 
 ## Compiling internal functions
-+ Once you have made all the necessary changes to the code, you need to compile internal functions `CBIG_TMS_MSHBM_target_scalp.m` and `CBIG_TMS_M1_target_scalp.m` before releasing the code. 
++ Once you have made all the necessary changes to the code, you need to compile internal functions `CBIG_TMS_MSHBM_target_scalp.m` and `CBIG_TMS_M1_target_scalp.m` before releasing the code. If you have your own version of `CBIG_TMS_MSHBM_target_scalp.m` or `CBIG_TMS_M1_target_scalp.m`, please make sure you also compile your own version instead.
 
 + Make sure you are at the `develop` branch:
 
@@ -98,22 +108,21 @@ git rebase main
 git checkout develop
 ```
 
-+ Open MATLAB, navigate to the directory where `B1N_tms_FC_target.m` is located. Use the following command to compile the script:
++ Open MATLAB, navigate to the directory where `targeting` scripts are located. Use the following command to compile the script:
 
 ```
-mcc -m B1N_tms_FC_target.m
+pcode('CBIG_TMS_MSHBM_target_scalp.m');
+pcode('CBIG_TMS_M1_target_scalp.m');
 ```
 
-Once the compilation is done, you will see a new file `B1N_tms_FC_target` (without the `.m` extension) in the same directory. This is the compiled version of the script. Delete the following files:
-- B1N_tms_FC_target.m
-- CBIG_TMS_MSHBM_target_scalp.m
-- CBIG_TMS_M1_target_scalp.m
+Once the compilation is done, you will see two new files `CBIG_TMS_MSHBM_target_scalp.p` and `CBIG_TMS_M1_target_scalp.p` in the same directory. Delete the original `.m` files to protect the internal code:
 
-And mcc-related files generated during compilation:
-- mccExcludedFiles.log
-- requiredMCRProducts.txt
-- run_B1N_tms_FC_target.sh
-- readme.txt
+```
+rm CBIG_TMS_MSHBM_target_scalp.m
+rm CBIG_TMS_M1_target_scalp.m
+```
+
+If you have your own version of `CBIG_TMS_MSHBM_target_scalp.m` or `CBIG_TMS_M1_target_scalp.m`, please make sure you compile and remove the original `.m` files accordingly.
 
 run `git status` to make sure only the compiled file `B1N_tms_FC_target` is present. And the internal functions are removed. For example, the output of `git status` should look like this:
 ```
@@ -126,8 +135,10 @@ Changes not staged for commit:
 
 Untracked files:
   (use "git add <file>..." to include in what will be committed)
-	B1N_tms_FC_target
-nothing added to commit but untracked files present (use "git add" to track)
+	CBIG_TMS_M1_target_scalp.p
+	CBIG_TMS_MSHBM_target_scalp.p
+
+no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
 + Now you can add, commit, and push the changes to your forked repo:
@@ -137,3 +148,33 @@ git add .
 git commit -m "Compiled B1N_tms_FC_target and removed internal functions"
 git push origin develop
 ```
+
+## Create a release branch and tag
++ Once you are satisfied with the changes in the `develop` branch, you can create a release branch from `develop`:
+
+```
+git checkout -b release_v1.0
+git push origin release_v1.0
+```
++ Next, create a tag for the release:
+
+```
+git tag -a Kong2026_TMSTree_v1.0 -m "Release version 1.0 of Kong2026_TMSTree"
+git push origin Kong2026_TMSTree_v1.0
+```
+
+## Release to public repo
+
++ Create a public repo under ThomasYeoLab named `Kong2026_TMSTree`. Select **Choose visibility** to be `Public`. Please make sure you  don't choose any LICENSE when creating the public repo. Also please make sure you include the LICENSE file from the private repo when you release the code. **THIS IS VERY IMPORTANT**.
+
+
++ Add a new remote to point to the public repo:
+
+```
+git remote add public-repo git@github.com:ThomasYeoLab/Kong2026_TMSTree.git
+git push public-repo release_v1.0
+git push public-repo Kong2026_TMSTree_v1.0
+```
+
+
+
