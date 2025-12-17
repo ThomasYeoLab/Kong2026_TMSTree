@@ -1,4 +1,4 @@
-function B1N_tms_target_report_pdf(PREPROC_REST_DIR, RECON_ALL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir, reduce_mem_flag)
+function B1N_tms_target_report(PREPROC_REST_DIR, RECON_ALL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir, reduce_mem_flag)
 
 if nargin < 7
     reduce_mem_flag = 0;
@@ -6,14 +6,6 @@ else
     reduce_mem_flag = str2double(reduce_mem_flag);
 end
     
-% Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.33.0-An2024_DeepResBat
-CBIG_CODE_DIR = getenv('CBIG_CODE_DIR');
-%if isempty(CBIG_CODE_DIR)
-%    error('CBIG_CODE_DIR environment variable is not set. Please set it to the root directory of the CBIG toolbox.');
-%elseif contains(CBIG_CODE_DIR, 'CBIG-0.33.0-An2024_DeepResBat') == 0
-%    error('CBIG repo is not using the correct version: CBIG-0.33.0-An2024_DeepResBat');
-%end
-
 % extract subname from BETsurf_DIR
 [~, subname] = fileparts(BETsurf_DIR);
 
@@ -56,6 +48,6 @@ params.M1_target_ROI = fullfile(TMS_out_dir, subname, 'MSHBM_400ROI_ind_vol', 't
 params.RECON_ALL_DIR = RECON_ALL_DIR;
 params.reduce_mem_flag = reduce_mem_flag;
 % report results
-CBIG_TMS_report_results_pdf(params);
+CBIG_TMS_report_results(params);
 
 end

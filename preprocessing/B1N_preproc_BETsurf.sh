@@ -23,16 +23,6 @@ while getopts "r:b:a:" opt; do
     esac
 done
 
-source $B1N_CODE_DIR/config/config.sh
-
-# check if CBIG_CODE_DIR is pointed to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.33.0-An2024_DeepResBat
-if [[ "$CBIG_CODE_DIR" == *"CBIG-0.33.0-An2024_DeepResBat"* ]]; then
-    echo "Current CBIG repo is using the correct version: CBIG-0.33.0-An2024_DeepResBat"
-else
-    echo "CBIG repo is not using the correct version: CBIG-0.33.0-An2024_DeepResBat"
-    exit 1
-fi
-
 
 if [ ! -d $BETsurf_DIR ]; then
     mkdir -p $BETsurf_DIR

@@ -6,13 +6,6 @@ if nargin < 7
     DVARS = '50';
 end
 
-% Check if CBIG_CODE_DIR is pointing to the right directory: /mnt/nas/CSC11/Yeolab/Data/CBIG_TMS_Projects/CBIG_repo/CBIG-0.33.0-An2024_DeepResBat
-CBIG_CODE_DIR = getenv('CBIG_CODE_DIR');
-if isempty(CBIG_CODE_DIR)
-    error('CBIG_CODE_DIR environment variable is not set. Please set it to the root directory of the CBIG toolbox.');
-elseif contains(CBIG_CODE_DIR, 'CBIG-0.33.0-An2024_DeepResBat') == 0
-    error('CBIG repo is not using the correct version: CBIG-0.33.0-An2024_DeepResBat');
-end
 
 % extract subject name, which is the last folder in the path
 [ANAT_DIR, subname] = fileparts(RECON_ALL_DIR);
