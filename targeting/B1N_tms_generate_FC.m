@@ -1,4 +1,4 @@
-function B1N_tms_generate_FC(PREPROC_REST_DIR, ROI_out_dir, FC_out_dir, TMS_out_dir, nrun, FD, DVARS, reduce_mem_flag)
+function B1N_tms_generate_FC(PREPROC_REST_DIR, MASK_DIR, ROI_out_dir, FC_out_dir, TMS_out_dir, nrun, FD, DVARS, reduce_mem_flag)
 
 if nargin < 7
     reduce_mem_flag = 0;
@@ -67,7 +67,7 @@ else
     reg_file = fullfile(PREPROC_REST_DIR, 'bold', nrun, reg_file.name);
     norm_file = fullfile(PREPROC_REST_DIR, 'vol', 'norm.nii.gz');
     % MASK_DIR is PREPROC_REST_DIR but replace 'PREPROC_REST' with 'REST_masks'
-    MASK_DIR = strrep(PREPROC_REST_DIR, 'PREPROC_REST', 'REST_masks');
+    %MASK_DIR = strrep(PREPROC_REST_DIR, 'PREPROC_REST', 'REST_masks');
     loosebrainmask_file = fullfile(MASK_DIR, 'loosebrainmask.bin.nii.gz');
 
 

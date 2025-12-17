@@ -1,11 +1,5 @@
 # B1N targeting scripts
 
-**IMPORTANT NOTICE FOR RELEASING:**
-
-```
-Please do not release the raw code `CBIG_TMS_MSHBM_target_scalp` and `CBIG_TMS_M1_target_scalp` under `targeting`. Instead, you should compile the wrapper script calling these functions `B1N_tms_FC_target` and only release the complied version. Please note that it's possible you don't use the `B1N_tms_FC_target.m` script but have your own version which calls the `CBIG_TMS_MSHBM_target_scalp` code. In that case please also make sure you compile your own version before releasing the code. This is to protect the internal code. Thank you for your understanding! If you are not sure how to do this, please contact the Ruby Kong (roo.cone@gmail.com) for help. 
-```
-
 This directory contains scripts for targeting the B1N participants. The directory contains scripts with two sets of prefixes: `B1N_tms_` and `CBIG_TMS_`. The `B1N_tms_` scripts are specific to the B1N dataset, while the `CBIG_TMS_` scripts are general and can be used for any dataset. `B1N_tms_` scripts are wrappers for the `CBIG_TMS_` scripts. `B1N_tms_target_wrapper.m` is the main wrapper script for the targeting pipeline. It takes the subject ID and a timepoint as arguments and runs the targeting pipeline for that subject on that timepoint. 
 
 ## CBIG TMS targeting pipeline
@@ -47,10 +41,33 @@ The main wrapper will call the following scripts in order:
 + B1N_tms_generate_FC.m
 + B1N_tms_FC_target.m
 
-### Compiling the wrapper script
-To compile the wrapper script `B1N_tms_FC_target.m`, you can use the following command in MATLAB:
 
 ```
-mcc -m B1N_tms_FC_target.m
+# MNI ROIs (This is precomputed)
+DLPFC_MNI2mm=${B1N_LIB_DIR}/lib_data/group_data/MNI_ROIs/DLPFCsphere_bin.nii.gz
+SGC_MNI2mm=${B1N_LIB_DIR}/lib_data/group_data/MNI_ROIs/SGCsphere_bin.nii.gz
+
+# HCP SGC FC map
+SGC_FC_map=${B1N_LIB_DIR}/lib_data/group_data/SGC_FC_group/HCP_SGC_seed_map_group_average_mean.nii.gz
+
+CBIG_TMS_project_ROIs_and_group_SGC_FC_to_T1.sh
+    step1_cmd="$step1_cmd -recon-all ${RECON_ALL_DIR} \
+    -preproc-rest ${PREPROC_REST_DIR} -mask ${MASK_DIR} \
+    -roi-out ${ROI_out_dir} -fc-out ${FC_out_dir} \
+    -DLPFC-MNI2mm ${DLPFC_MNI2mm} -SGC-MNI2mm ${SGC_MNI2mm} -SGC-FC-map ${SGC_FC_map}"
 ```
+
+```
+B1N_tms_parcellation(${PREPROC_REST_DIR}, ${RECON_ALL_DIR}, ${MSHBM_out_dir}, ${gMSHBM_out_dir}, ${TMS_out_dir}, ${FD}, ${DVARS})
+```
+
+```
+B1N_tms_generate_FC(${PREPROC_REST_DIR}, ${ROI_out_dir}, ${FC_out_dir}, ${TMS_out_dir}, ${nrun}, ${FD}, ${DVARS})
+```
+
+```
+B1N_tms_FC_target(${PREPROC_REST_DIR}, ${RECON_ALL_DIR}, ${MASK_DIR}, ${BETsurf_DIR}, ${ROI_out_dir}, ${TMS_out_dir})
+```
+
+
 

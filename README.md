@@ -29,6 +29,38 @@ To compile the wrapper script `B1N_tms_FC_target.m`, you can use the following c
 mcc -m B1N_tms_FC_target.m
 ```
 
+## Prepare the environment
+
+Please set an environment variable `B1N_LIB_DIR` point to the repository root directory, e.g.,:
+```
+export B1N_LIB_DIR=/path/to/TMS_scripts_private
+```
+
+Here are examples of how to prepare the paths and output directories for running the scripts:
+
+
+```
+### Prepare the paths
+# Assume RECON_ALL and PREPROC_REST have been done using CBIG preprocessing pipeline
+
+# RECON_ALL_DIR: the directory where the recon-all output is stored
+RECON_ALL_DIR=/Preproc/RECON_ALL/${subname}/${subname}_${t}
+# PREPROC_REST_DIR: the directory where the preprocessed resting state data is stored
+PREPROC_REST_DIR=/Preproc/PREPROC_REST/${subname}/${subname}_${t}
+
+### Prepare the output directories
+# MASK_DIR: the output directory where the gray matter masks and loose masks will be stored 
+MASK_DIR=/Preproc/REST_masks/${subname}/${subname}_${t}
+# BETsurf_DIR: the output directory where the skull mesh output will be stored
+BETsurf_DIR=/Preproc/BETsurf/${subname}/${subname}_${t}
+
+TMS_out_dir=/path/TMS_results
+ROI_out_dir=${TMS_out_dir}/${subname}_${t}/T1_data/ROIs
+FC_out_dir=${TMS_out_dir}/${subname}_${t}/T1_data/groupFC
+MSHBM_out_dir=${TMS_out_dir}/${subname}_${t}/MSHBM_parcellation
+gMSHBM_out_dir="" #please leave it empty if you don't need M1 target
+```
+
 The repo is organized into the following directories:
 
 ## [preprocessing](preprocessing/README.md)
