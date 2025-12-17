@@ -62,11 +62,11 @@ B1N_tms_parcellation(${PREPROC_REST_DIR}, ${RECON_ALL_DIR}, ${MSHBM_out_dir}, ${
 ```
 
 ```
-B1N_tms_generate_FC(${PREPROC_REST_DIR}, ${ROI_out_dir}, ${FC_out_dir}, ${TMS_out_dir}, ${nrun}, ${FD}, ${DVARS})
+B1N_tms_generate_FC(${PREPROC_REST_DIR}, ${ROI_out_dir}, ${FC_out_dir}, ${TMS_out_dir}, ${nrun}, ${FD}, ${DVARS},'1')
 ```
 
 ```
-B1N_tms_FC_target(${PREPROC_REST_DIR}, ${RECON_ALL_DIR}, ${MASK_DIR}, ${BETsurf_DIR}, ${ROI_out_dir}, ${TMS_out_dir})
+B1N_tms_FC_target(${PREPROC_REST_DIR}, ${MASK_DIR}, ${BETsurf_DIR}, ${ROI_out_dir}, ${TMS_out_dir}, '1')
 ```
 
 

@@ -1,6 +1,6 @@
-function B1N_tms_FC_target(PREPROC_REST_DIR, RECON_ALL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir, reduce_mem_flag)
+function B1N_tms_FC_target(PREPROC_REST_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir, reduce_mem_flag)
 
-% B1N_tms_FC_target(PREPROC_REST_DIR, RECON_ALL_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir, reduce_mem_flag)
+% B1N_tms_FC_target(PREPROC_REST_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir, TMS_out_dir, reduce_mem_flag)
 %
 % Identify TMS targets
 %
@@ -55,8 +55,8 @@ params.M1_target_ROI = fullfile(TMS_out_dir, subname, 'MSHBM_400ROI_ind_vol', 't
 params.reduce_mem_flag = reduce_mem_flag;
 
 % identify backup M1 target
-% check if M1_out_dir is empty or not
-if ~isempty(params.M1_out_dir)
+% check if a file M1_target_ROI exits or not
+if ~exist(params.M1_target_ROI, 'file')
     CBIG_TMS_M1_target_scalp(params);
 end
 % identify FC-guided DLPFC target
