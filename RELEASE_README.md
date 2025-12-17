@@ -156,22 +156,59 @@ git push origin develop
 ```
 
 ## Create a release branch and tag
-+ Once you are satisfied with the changes in the `develop` branch, you can create a release branch from `develop`:
++ Once you are satisfied with the changes in the `develop` branch, you can create a release branch from `main`:
 
+```
+git checkout main
+```
+
+If you want to include the latest changes from `main` branch into the release branch, you can do:
+```
+git fetch upstream
+git merge upstream/main
+git push origin main
+```
+
+Then you can create a release branch, e.g., `release_v1.0`:
 ```
 git checkout -b release_v1.0
 git push origin release_v1.0
 ```
-+ Next, create a tag for the release:
+
+Note that now your `release_v1.0` branch is created from the latest `main` branch. They should be the same at this point.
+
+## Create a pull request before release
+
++ Go to your forked repo page on GitHub: https://github.com/YeoPrivateLab/Kong2026_TMSTree_private/tree/main
+
++ Go to Pull requests tab, and click on "New pull request".
+
++ Select the base branch as `release_v1.0` and compare branch as `develop`. Then click on "Create pull request".
+
++ Ask Ruby to review the PR. After the review is done, you can merge the PR.
+
+
+## Release to public repo
+
++ Create a public repo under ThomasYeoLab named `Kong2026_TMSTree`. Select **Choose visibility** to be `Public`. Please make sure you  don't choose any LICENSE when creating the public repo. Also please make sure you include the LICENSE file from the private repo when you release the code. **THIS IS VERY IMPORTANT**.
+
++ Go back to your local forked private repo. Make sure you are at the `release_v1.0` branch:
+
+```
+git checkout release_v1.0
+```
+Then update your release branch with the latest changes:
+
+```
+git pull origin release_v1.0
+```
+
++ Next, create a tag for the release on the `release_v1.0` branch:
 
 ```
 git tag -a Kong2026_TMSTree_v1.0 -m "Release version 1.0 of Kong2026_TMSTree"
 git push origin Kong2026_TMSTree_v1.0
 ```
-
-## Release to public repo
-
-+ Create a public repo under ThomasYeoLab named `Kong2026_TMSTree`. Select **Choose visibility** to be `Public`. Please make sure you  don't choose any LICENSE when creating the public repo. Also please make sure you include the LICENSE file from the private repo when you release the code. **THIS IS VERY IMPORTANT**.
 
 
 + Add a new remote to point to the public repo:
