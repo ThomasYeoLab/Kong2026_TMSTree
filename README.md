@@ -16,9 +16,15 @@ License:
 All code in this repository is governed by the Internal Research Use License: usage is restricted to research and development purposes, and redistribution or commercial use is prohibited. For more details, please refer to the LICENSE file in the root directory.
 
 
+## Release instructions
+
+Check the Wiki page for release instructions:
+https://github.com/YeoPrivateLab/TMS_scripts_private/wiki/Release-Instruction
+
 **IMPORTANT NOTICE FOR RELEASING:**
 
-Please do not release the raw code `CBIG_TMS_MSHBM_target_scalp` and `CBIG_TMS_M1_target_scalp` under `targeting`. If you have your own versions of them please also don't release the raw scripts. Instead, you should compile the scripts using `pcode` please see the `RELEASE_README.md` file for detailed instructions. This is to protect the internal code. Thank you for your understanding! If you are not sure how to do this, please contact the Ruby Kong (roo.cone@gmail.com) for help. 
+Please do not release the raw code `CBIG_TMS_MSHBM_target_scalp` and `CBIG_TMS_M1_target_scalp` under `targeting`. If you have your own versions of them please also don't release the raw scripts. Instead, you should compile the scripts using `pcode` please see the `Release Instruction` wiki page for detailed instructions. This is to protect the internal code. Thank you for your understanding! If you are not sure how to do this, please contact the Ruby Kong (roo.cone@gmail.com) for help. 
+
 
 ## Prepare the environment
 
