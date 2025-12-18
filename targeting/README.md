@@ -2,6 +2,11 @@
 
 This directory contains scripts for targeting the B1N participants. The directory contains scripts with two sets of prefixes: `B1N_tms_` and `CBIG_TMS_`. The `B1N_tms_` scripts are specific to the B1N dataset, while the `CBIG_TMS_` scripts are general and can be used for any dataset. `B1N_tms_` scripts are wrappers for the `CBIG_TMS_` scripts. `B1N_tms_target_wrapper.m` is the main wrapper script for the targeting pipeline. It takes the subject ID and a timepoint as arguments and runs the targeting pipeline for that subject on that timepoint. 
 
+## Release instructions
+
+Check the Wiki page for release instructions:
+https://github.com/YeoPrivateLab/TMS_scripts_private/wiki/Release-Instruction
+
 ## CBIG TMS targeting pipeline
 
 ### Projecting ROIs and group-average SGC FC map from MNI space to native T1 space
