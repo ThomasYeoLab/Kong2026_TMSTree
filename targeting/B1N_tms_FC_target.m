@@ -8,7 +8,7 @@ function B1N_tms_FC_target(PREPROC_REST_DIR, MASK_DIR, BETsurf_DIR, ROI_out_dir,
 %   PREPROC_REST_DIR: directory containing preprocessed resting-state fMRI data (preprocessed by CBIG pipeline)
 
 
-if nargin < 7
+if nargin < 6
     reduce_mem_flag = 0;
 else
     reduce_mem_flag = str2double(reduce_mem_flag);
@@ -56,7 +56,7 @@ params.reduce_mem_flag = reduce_mem_flag;
 
 % identify backup M1 target
 % check if a file M1_target_ROI exits or not
-if ~exist(params.M1_target_ROI, 'file')
+if exist(params.M1_target_ROI, 'file')
     CBIG_TMS_M1_target_scalp(params);
 end
 % identify FC-guided DLPFC target

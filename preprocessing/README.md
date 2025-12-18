@@ -13,11 +13,10 @@ PREPROC_REST_DIR=/path/to/preprocessed/resting/state/data  # path to preprocesse
 RECON_ALL_DIR=/path/to/recon/all/directory  # path to FreeSurfer recon-all directory
 MASK_DIR=/path/to/brain/mask/directory  # output directory where the masks will be stored
 sm=4  # smoothing parameter
-reduce_mem_flag=1  # flag to reduce memory usage, we recommend setting this to 1
 nrun=001 # run number, if you have multiple runs, you can loop through this
 FD=0.2  # framewise displacement threshold
 DVARS=50  # DVARS threshold
-B1N_preproc_func2T1.sh -p $PREPROC_REST_DIR -r $RECON_ALL_DIR -m $MASK_DIR -u $nrun -h $sm $reduce_mem_flag -f $FD -d $DVARS"
+B1N_preproc_func2T1.sh -p $PREPROC_REST_DIR -r $RECON_ALL_DIR -m $MASK_DIR -u $nrun -h $sm --reduce-mem -f $FD -d $DVARS"
 ```
 
 ## BET skull mesh extraction

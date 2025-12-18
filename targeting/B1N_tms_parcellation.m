@@ -41,8 +41,8 @@ else
     end
     CBIG_TMS_MSHBM_parcellation_workflow(params);
 
-    % check if gMSHBM_out_dir is empty
-    if ~isempty(gMSHBM_out_dir)
+    % check if a folder is empty or not
+    if exist(gMSHBM_out_dir, 'dir')
         params.project_dir = gMSHBM_out_dir;
         CBIG_TMS_gMSHBM_parcellation_workflow(params);
     end

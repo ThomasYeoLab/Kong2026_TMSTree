@@ -2,11 +2,6 @@
 
 This directory contains scripts for targeting the B1N participants. The directory contains scripts with two sets of prefixes: `B1N_tms_` and `CBIG_TMS_`. The `B1N_tms_` scripts are specific to the B1N dataset, while the `CBIG_TMS_` scripts are general and can be used for any dataset. `B1N_tms_` scripts are wrappers for the `CBIG_TMS_` scripts. `B1N_tms_target_wrapper.m` is the main wrapper script for the targeting pipeline. It takes the subject ID and a timepoint as arguments and runs the targeting pipeline for that subject on that timepoint. 
 
-## Release instructions
-
-Check the Wiki page for release instructions:
-https://github.com/YeoPrivateLab/TMS_scripts_private/wiki/Release-Instruction
-
 ## CBIG TMS targeting pipeline
 
 ### Projecting ROIs and group-average SGC FC map from MNI space to native T1 space
@@ -55,8 +50,8 @@ SGC_MNI2mm=${B1N_LIB_DIR}/lib_data/group_data/MNI_ROIs/SGCsphere_bin.nii.gz
 # HCP SGC FC map
 SGC_FC_map=${B1N_LIB_DIR}/lib_data/group_data/SGC_FC_group/HCP_SGC_seed_map_group_average_mean.nii.gz
 
-CBIG_TMS_project_ROIs_and_group_SGC_FC_to_T1.sh
-    step1_cmd="$step1_cmd -recon-all ${RECON_ALL_DIR} \
+CBIG_TMS_project_ROIs_and_group_SGC_FC_to_T1.sh \
+    -recon-all ${RECON_ALL_DIR} \
     -preproc-rest ${PREPROC_REST_DIR} -mask ${MASK_DIR} \
     -roi-out ${ROI_out_dir} -fc-out ${FC_out_dir} \
     -DLPFC-MNI2mm ${DLPFC_MNI2mm} -SGC-MNI2mm ${SGC_MNI2mm} -SGC-FC-map ${SGC_FC_map}"
@@ -67,12 +62,15 @@ B1N_tms_parcellation(${PREPROC_REST_DIR}, ${RECON_ALL_DIR}, ${MSHBM_out_dir}, ${
 ```
 
 ```
+% Note that the last argument '1' indicates to use the reduce memory option
 B1N_tms_generate_FC(${PREPROC_REST_DIR}, ${ROI_out_dir}, ${FC_out_dir}, ${TMS_out_dir}, ${nrun}, ${FD}, ${DVARS},'1')
 ```
 
 ```
+% Note that the last argument '1' indicates to use the reduce memory option
 B1N_tms_FC_target(${PREPROC_REST_DIR}, ${MASK_DIR}, ${BETsurf_DIR}, ${ROI_out_dir}, ${TMS_out_dir}, '1')
 ```
 
+Target results will be saved in `${TMS_out_dir}/target_results/group_weight/MSHBM_scalp_target_results_LITE/MSHBM_target_results.mat`. If you load this mat file, the final target should be the `Opt.cenRAS(1,:)`. The rest coordinates `Opt.cenRAS(2:end,:)` are other candidate targets. 
 
 
