@@ -33,6 +33,11 @@ Please set an environment variable `B1N_LIB_DIR` point to the repository root di
 export B1N_LIB_DIR=/path/to/TMS_scripts_private
 ```
 
+Please set an environment variable `CBIG_CODE_DIR` point to the CBIG repository root directory, e.g.,:
+```
+export CBIG_CODE_DIR=/path/to/CBIG_code
+```
+
 Here are examples of how to prepare the paths and output directories for running the scripts:
 
 
