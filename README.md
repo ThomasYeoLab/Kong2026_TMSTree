@@ -4,7 +4,7 @@
 References
 ====
 
-+ Kong, Ru, et al. [Network-based Near-Scalp Personalized Brain Stimulation Targets.](https://doi.org/10.1101/2025.05.15.654391) bioRxiv (2025): 2025-05.
++ Kong, Ru, et al. [Network-based Near-Scalp Personalized Brain Stimulation Targets.](https://doi.org/10.1162/IMAG.a.1222) Imaging Neuroscience (2026).
 
 ----
 
@@ -176,6 +176,8 @@ Updates
 ====
 
 - Release v0.0.1 (13/01/2026): Initial release of the Tree-based MS-HBM TMS targeting code.
+
+- Release v0.0.2 (01/09/2026): Update publication reference.
 
 
 Bugs and Questions
